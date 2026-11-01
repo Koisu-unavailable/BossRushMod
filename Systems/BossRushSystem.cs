@@ -165,11 +165,11 @@ namespace BossRush.Systems
 
         private void StartFight()
         {
-            if (!IsBossRushMode || Phase == BossRushPhase.Fight1)
+            if (!IsBossRushMode || Phase == BossRushPhase.Prehardmode)
             {
                 return;
             }
-            Phase = BossRushPhase.Fight1;
+            Phase = BossRushPhase.Prehardmode;
             Main.getGoodWorld = true;
             currentBossIndex = -1;
             SummonNextBoss();
@@ -279,6 +279,17 @@ namespace BossRush.Systems
 
         private bool SummonBoss(long bossID)
         {
+            switch (bossID)
+            {
+                case NPCID.QueenSlimeBoss:
+                    Phase = BossRushPhase.Hardmode;
+                    break;
+                case NPCID.Plantera:
+                    Phase = BossRushPhase.PostPlantera;
+                    break;
+                default:
+                    break;
+            }
             Main.NewText($"SummonBoss: requested bossID={bossID}");
             SoundEngine.PlaySound(SoundID.Roar);
 
@@ -311,6 +322,9 @@ namespace BossRush.Systems
     {
         None,
         Intro,
-        Fight1
+        Prehardmode,
+        Hardmode,
+        PostPlantera,
+
     }
 }

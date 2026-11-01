@@ -10,7 +10,7 @@ namespace BossRush
         public static ILog logger => ModContent.GetInstance<BossRush>().Logger;
         public override void Load()
         {
-            MusicLoader.AddMusic(this, "Assets/Sound/BAKA");
+            
         }
 
 
