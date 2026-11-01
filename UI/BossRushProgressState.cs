@@ -8,6 +8,7 @@ namespace BossRush.UI
     public class BossRushProgressState : UIState
     {
         
+        
         private BossRushProgressPanel bossRushProgressPanel;
 
         public override void OnInitialize()
