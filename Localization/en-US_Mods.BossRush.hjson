@@ -2,13 +2,13 @@
 
 Items: {
 	BossRush: {
-		DisplayName: F.U.N.G.I
-		Tooltip: Stands for Fun Unit of Nitrous Gas Ingestant. Very dangerous drug that cause hallucinations, do not consume.
+		DisplayName: M.I.N.T.S
+		Tooltip: INSERT PIZZA MOVIE QUOTE
 	}
 
 	KillEverythingDead: {
 		DisplayName: Kill Everything Dead
-		Tooltip: ""
+		Tooltip: Dev Item
 	}
 }
 
