@@ -7,7 +7,7 @@ using BossRush.Systems;
 
 namespace BossRush.Items
 {
-    public class BossRush : ModItem
+    public class BossRushSummon : ModItem
     {
         private static readonly int[] RedPotionBuffs =
         [
@@ -34,7 +34,8 @@ namespace BossRush.Items
         public override void SetDefaults()
         {
             Item.CloneDefaults(ItemID.SuspiciousLookingEye);
-            Item.useStyle = ItemUseStyleID.DrinkLong;
+            Item.useStyle = ItemUseStyleID.EatFood;
+            Item.value = Item.buyPrice(1,0,0,0);
         }
 
         public override void AddRecipes()
