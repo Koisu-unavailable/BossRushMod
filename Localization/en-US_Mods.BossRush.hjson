@@ -14,7 +14,7 @@ Items: {
 
 Misc: {
 	TimeToBuildArena: Time to build an arena!
-	overdosed: "{0} took too much {$Mods.BossRush.Items.BossRush.DisplayName}"
+	overdosed: "{0} took too much {$Mods.BossRush.Items.BossRushSummon.DisplayName}"
 	Dizzy: You feel awash with uneasiniess (CHANGE)
 	PartyGirlNew: Look at what I made, ADD MORE PIZZA MOVIE
 }

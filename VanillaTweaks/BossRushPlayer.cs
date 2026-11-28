@@ -21,7 +21,6 @@ public class BossRushPlayer : ModPlayer
 
     public override void Kill(double damage, int hitDirection, bool pvp, PlayerDeathReason damageSource)
     {
-        base.Kill(damage, hitDirection, pvp, damageSource);
         BossRushSystem bossRushSystem = ModContent.GetInstance<BossRushSystem>();
         if (bossRushSystem.IsBossRushMode)
         {

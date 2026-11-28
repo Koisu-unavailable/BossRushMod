@@ -184,6 +184,10 @@ namespace BossRush.Systems
                 Main.NewText("You Won!");
             }
             Reset();
+            if (Main.dedServ)
+            {
+                NetMessage.SendData(MessageID.WorldData);
+            }
         }
         public override void OnWorldUnload()
         {
