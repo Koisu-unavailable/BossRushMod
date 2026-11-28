@@ -3,7 +3,9 @@ using BossRush.Items;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ID;
+using Terraria.Localization;
 using Terraria.ModLoader;
+using Terraria.Utilities;
 
 
 namespace BossRush.VanillaTweaks;
@@ -24,7 +26,16 @@ class PartyGirlNPC : GlobalNPC
     }
     public override void GetChat(NPC npc, ref string chat)
     {
-        base.GetChat(npc, ref chat);
+        WeightedRandom<string> text = new WeightedRandom<string>();
+
+        text.Add(chat, 0.5f);
+
+        if (NPC.downedMoonlord)
+        {
+            text.Add(Language.GetTextValue("Mods.BossRush.Misc.PartyGirlNew"));
+        }
+
+        chat = text.Get();
     }
 
 }
