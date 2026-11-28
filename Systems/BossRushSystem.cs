@@ -128,8 +128,10 @@ namespace BossRush.Systems
         {
             if (IsBossRushMode || Phase == BossRushPhase.Intro)
             {
+                BossRush.logger.Fatal("Tried to start boss rush when boss rush was active");
                 return;
             }
+            BossRush.logger.Info("Starting Boss Rush");
 
             Phase = BossRushPhase.Intro;
             Players = Main.player
@@ -147,7 +149,6 @@ namespace BossRush.Systems
         public void DoIntro()
         {
             var scene = new BossRushIntro();
-            scene.OnCutsceneEnd += StartFight;
             CutsceneManager.QueueCutscene(scene);
         }
         public override void PostUpdateEverything()
@@ -163,14 +164,21 @@ namespace BossRush.Systems
             }
         }
 
-        private void StartFight()
+        public void StartFight()
         {
             if (!IsBossRushMode || Phase == BossRushPhase.Prehardmode)
             {
+                BossRush.logger.Fatal("shouldnt happen");
                 return;
             }
+            BossRush.logger.Info("Starting Boss Rush fight mode");
             Phase = BossRushPhase.Prehardmode;
+            
             Main.getGoodWorld = true;
+            if (Main.dedServ)
+            {
+                NetMessage.SendData(MessageID.WorldData);
+            }
             currentBossIndex = -1;
             SummonNextBoss();
         }
@@ -245,13 +253,18 @@ namespace BossRush.Systems
 
         private int SpawnBossNearPlayer(Player chosenPlayer, int bossType)
         {
+            if (Main.netMode == NetmodeID.MultiplayerClient)
+            {
+                return 0;
+            }
             int spawnX = (int)(chosenPlayer.position.X + Main.rand.Next(-300, 301) + 150);
             int spawnY = (int)(chosenPlayer.position.Y - 600f);
             if (bossType == NPCID.WallofFlesh)
             {
                 spawnX = (int)chosenPlayer.position.X;
-                spawnY = (Main.UnderworldLayer + 10) * 16; // spawn where the underworld is usually opened up
+                spawnY = (Main.UnderworldLayer + 20) * 16; // spawn where the underworld is usually opened up
             }
+            
             int spawnedIndex = NPC.NewNPC(new EntitySource_BossSpawn(chosenPlayer), spawnX, spawnY, bossType, 1);
 
             Main.NewText($"SummonBoss: NewNPC returned index={spawnedIndex} for bossID={bossType}");
@@ -276,8 +289,12 @@ namespace BossRush.Systems
             else if (Main.dedServ)
             {
                 ChatHelper.BroadcastChatMessage(NetworkText.FromKey("Announcement.HasAwoken", [spawnedBoss.GetTypeNetName()]), new Color(175, 75, 255));
+                
             }
-
+            if (Main.dedServ)
+            {
+                Console.WriteLine(spawnedIndex);
+            }
             return spawnedIndex;
         }
 
@@ -311,13 +328,7 @@ namespace BossRush.Systems
                 Main.NewText($"SummonBoss: invalid chosen player {chosenPlayer.whoAmI} for boss {bossID}; picking another player");
                 chosenPlayer = Players.FirstOrDefault(player => player.active && !player.dead) ?? chosenPlayer;
             }
-
-            if (!chosenPlayer.active || chosenPlayer.dead)
-            {
-                Main.NewText($"SummonBoss: no valid player available to spawn boss {bossID}");
-                return false;
-            }
-
+            
             return SpawnBossNearPlayer(chosenPlayer, (int)bossID) >= 0;
         }
     }

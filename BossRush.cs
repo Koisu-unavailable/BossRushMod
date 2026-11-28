@@ -1,3 +1,5 @@
+using System.IO;
+using BossRush.Systems;
 using log4net;
 using Terraria;
 using Terraria.Audio;
@@ -11,6 +13,18 @@ namespace BossRush
         public override void Load()
         {
             
+        }
+        public override void HandlePacket(BinaryReader reader, int whoAmI)
+        {
+            if (reader.ReadString() == "summon")
+            {
+                if (Main.dedServ)
+                {
+                    ModContent.GetInstance<BossRushSystem>().StartFight();
+                }
+                
+            }
+
         }
 
 

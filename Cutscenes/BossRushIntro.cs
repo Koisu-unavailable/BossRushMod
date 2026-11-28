@@ -1,4 +1,5 @@
 using System;
+using BossRush.Systems;
 using Luminance.Core.Cutscenes;
 using Luminance.Core.Graphics;
 using Microsoft.Xna.Framework;
@@ -9,6 +10,7 @@ using Terraria;
 using Terraria.Audio;
 using Terraria.Graphics.Effects;
 using Terraria.Graphics.Shaders;
+using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
 
@@ -16,7 +18,6 @@ namespace BossRush.Cutscenes;
 public class BossRushIntro : Cutscene
 {
     public override int CutsceneLength => 60 * 1;
-    public event Action OnCutsceneEnd;
     private ManagedScreenFilter blinkShader;
     private SoundStyle alert;
     public override void Load()
@@ -49,13 +50,22 @@ public class BossRushIntro : Cutscene
     }
     override public void Update()
     {
-        Main.blockInput = true;
+        
         // blinkShader?.Activate();
     }
     public override void OnEnd()
     {
-        Main.blockInput = false;
-        OnCutsceneEnd?.Invoke();
+        if (Main.netMode != NetmodeID.SinglePlayer)
+        {
+            ModPacket bossRushPacket = ModContent.GetInstance<BossRush>().GetPacket();
+            bossRushPacket.Write("summon");
+            bossRushPacket.Send();
+        }
+        else
+        {
+            ModContent.GetInstance<BossRushSystem>().StartFight();
+        }
+        
         // blinkShader?.Deactivate();
         // SoundEngine.PlaySound(alert);
     }

@@ -4,6 +4,7 @@ using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
 using BossRush.Systems;
+using System;
 
 namespace BossRush.Items
 {
@@ -37,14 +38,6 @@ namespace BossRush.Items
             Item.useStyle = ItemUseStyleID.EatFood;
             Item.value = Item.buyPrice(1,0,0,0);
         }
-
-        public override void AddRecipes()
-        {
-            Recipe recipe = CreateRecipe();
-            recipe.AddCondition(Condition.DownedMoonLord);
-            recipe.Register();
-        }
-
         public override bool? UseItem(Player player)
         {
             if (HasFoodBuff(player))
@@ -73,7 +66,7 @@ namespace BossRush.Items
                         .WithFormatArgs(player.name)
                         .ToNetworkText()
                 };
-                player.KillMe(reason, 2^30, 0);
+                player.KillMe(reason, Math.Pow(2,30), 0);
                 return true;
             }
         }

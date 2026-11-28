@@ -29,7 +29,8 @@ public class BossRushMusic : ModSceneEffect
             BossRushPhase.Prehardmode => "Assets/Sound/freedomDive",
             BossRushPhase.Hardmode => "Assets/Sound/blueZenith",
             BossRushPhase.PostPlantera => "Assets/Sound/ascensionToHeaven",
-            _ => throw new Exception("Cant get boss rush music when boss rush isnt active") // shouldnet happen
+            // _ => throw new Exception("Cant get boss rush music when boss rush isnt active") // shouldnet happen
+            _ => "Assets/Sound/freedomDive" // shouldnet happen
         };
     }
 }

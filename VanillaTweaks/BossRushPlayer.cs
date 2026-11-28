@@ -47,7 +47,6 @@ public class BossRushPlayer : ModPlayer
 
     public override void PostUpdate()
     {
-        base.PostUpdate();
         if (ModContent.GetInstance<BossRushSystem>().IsBossRushMode)
         {
             Player.ZoneCrimson = true;
