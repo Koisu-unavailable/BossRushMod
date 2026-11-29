@@ -1,4 +1,7 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
 using Microsoft.Xna.Framework;
 using Terraria;
 
@@ -62,6 +65,20 @@ namespace BossRush
                 && position.Y >= 0
                 && position.X + entitySize.X < Main.maxTilesX * 16
                 && position.Y + entitySize.Y < Main.maxTilesY * 16;
+        }
+        public static string EncodeIntArrayAsStr(int[] arr)
+        {
+            StringBuilder s = new();
+            foreach (int i in arr)
+            {
+                s.Append(i);
+                s.Append(' ');
+            }
+            return s.ToString();
+        }
+        public static List<int> DecodeStrAsIntArr(string arr)
+        {
+            return arr.Split(" ").ToList().ConvertAll(s => int.Parse(s));
         }
     }
 }

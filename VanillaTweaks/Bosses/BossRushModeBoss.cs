@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Linq;
 using BossRush.Systems;
 using Microsoft.Xna.Framework;
@@ -8,6 +9,7 @@ using Terraria;
 using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
+using Terraria.ModLoader.IO;
 
 
 namespace BossRush.VanillaTweaks.Bosses
@@ -20,6 +22,7 @@ namespace BossRush.VanillaTweaks.Bosses
         private Vector2 lastPosition;
         private bool hasLastPosition;
         public bool hasWOFTeleported = false;
+        
         public override void SetDefaults(NPC npc)
         {
             if (BossRushSystem.IsBossRushMode)
@@ -39,8 +42,22 @@ namespace BossRush.VanillaTweaks.Bosses
                 }
 
             }
+            npc.netUpdate = true;
+            
         }
-        // modify npc AI's if required
+        public override void SendExtraAI(NPC npc, BitWriter bitWriter, BinaryWriter binaryWriter)
+        {
+            bitWriter.WriteBit(hasLastPosition);
+            bitWriter.WriteBit(hasWOFTeleported);
+            binaryWriter.WriteVector2(lastPosition);
+        }
+        public override void ReceiveExtraAI(NPC npc, BitReader bitReader, BinaryReader binaryReader)
+        {
+            hasLastPosition = bitReader.ReadBit();
+            hasWOFTeleported = bitReader.ReadBit();
+            lastPosition = binaryReader.ReadVector2();
+
+        }
         public override void PostAI(NPC npc)
         {
             if (BossRushSystem.IsBossRushMode)
@@ -51,6 +68,7 @@ namespace BossRush.VanillaTweaks.Bosses
                 }
 
             }
+            npc.netUpdate = true;
         }
         public override void OnSpawn(NPC npc, IEntitySource source)
         {
@@ -62,13 +80,14 @@ namespace BossRush.VanillaTweaks.Bosses
                 }
 
             }
+            npc.netUpdate = true;
         }
         public override void ModifyHitPlayer(NPC npc, Player target, ref Player.HurtModifiers modifiers)
         {
             base.ModifyHitPlayer(npc, target, ref modifiers);
             if (BossRushSystem.IsBossRushMode)
             {
-                if (npc.type == NPCID.VileSpit)
+                if (npc.type == NPCID.VileSpit) // idk about this bro
                 {
                     modifiers.IncomingDamageMultiplier *= 10;
                 }
@@ -90,7 +109,7 @@ namespace BossRush.VanillaTweaks.Bosses
                         continue;
                     }
 
-                    // teleport is only called on server in multiplayer so p.Teleport is fine here
+                    // ~~teleport is only called on server in multiplayer so p.Teleport is fine here~~
                     Main.NewText($"WOFPostAI: TPing player: {p.name} to {tpPos}");
                     p.GetModPlayer<BossRushPlayer>().previousPos = p.position;
                     p.Teleport(tpPos, TeleportationStyleID.TeleportationPotion);
@@ -181,6 +200,7 @@ namespace BossRush.VanillaTweaks.Bosses
             {
                 BossRushSystem.SummonNextBoss();
             }
+            npc.netUpdate = true;
         }
         public override void ModifyNPCLoot(NPC npc, NPCLoot npcLoot)
         {

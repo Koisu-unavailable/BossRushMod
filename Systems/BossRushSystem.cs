@@ -11,6 +11,10 @@ using Terraria.Chat;
 using Terraria.Localization;
 using BossRush.Cutscenes;
 using BossRush.VanillaTweaks.Bosses;
+using System.IO;
+using Terraria.ModLoader.IO;
+using MonoMod.Utils;
+using System.Collections.Generic;
 
 namespace BossRush.Systems
 {
@@ -59,7 +63,7 @@ namespace BossRush.Systems
             new Boss(){Type = NPCID.WallofFlesh, healthMult = 10, DamageMult = 3, 
             extraEnemiesToBuff = [NPCID.TheHungry, NPCID.TheHungryII, NPCID.FireImp, NPCID.BurningSphere, NPCID.LeechBody, NPCID.LeechHead, NPCID.LeechTail], 
             extraProjectilesToBuff = [ProjectileID.EyeBeam], PostAI = BossRushModeBoss.WofPostAI, OnKill = BossRushModeBoss.OnWOFKill},
-            new Boss(){Type = NPCID.QueenSlimeBoss, healthMult = 8, DamageMult = 2,
+            new Boss(){Type = NPCID.QueenSlimeBoss, healthMult = 7, DamageMult = 2,
             extraEnemiesToBuff = [NPCID.QueenSlimeMinionBlue, NPCID.QueenSlimeMinionPink, NPCID.QueenSlimeMinionPurple],
             extraProjectilesToBuff = [ProjectileID.QueenSlimeMinionBlueSpike, ProjectileID.QueenSlimeMinionPinkBall, ProjectileID.QueenSlimeSmash]},
             new Boss(){Type = NPCID.TheDestroyer, healthMult = 6, DamageMult = 2,
@@ -115,6 +119,25 @@ namespace BossRush.Systems
         public static float WOFMaxSpeed = 10; // calculated heuritically
         #endregion
 
+        public override void NetSend(BinaryWriter writer)
+        {
+            writer.WriteFlags(Main.getGoodWorld, IsBossRushMode, isSummoning);
+            writer.Write7BitEncodedInt((int)currentBossIndex);
+            writer.Write7BitEncodedInt((int)Phase);
+            List<int> playerIndexs = Players.ToList().ConvertAll(p => p.whoAmI);
+            writer.WriteNullTerminatedString(Utils.EncodeIntArrayAsStr([.. playerIndexs]));
+        }
+        public override void NetReceive(BinaryReader reader)
+        {
+            
+            reader.ReadFlags(out Main.getGoodWorld, out bool active, out isSummoning);
+            IsBossRushMode = active;
+            currentBossIndex = reader.Read7BitEncodedInt();
+            Phase = (BossRushPhase)reader.Read7BitEncodedInt();
+            string players_arr = reader.ReadNullTerminatedString();
+            Players = Utils.DecodeStrAsIntArr(players_arr).ConvertAll(i => Main.player[i]).ToArray();
+
+        }
         public void Reset()
         {
             Main.getGoodWorld = false; // check if was FTW before
@@ -192,10 +215,7 @@ namespace BossRush.Systems
                 Main.NewText("You Won!");
             }
             Reset();
-            if (Main.dedServ)
-            {
-                NetMessage.SendData(MessageID.WorldData);
-            }
+            NetMessage.SendData(MessageID.WorldData);
         }
         public override void OnWorldUnload()
         {
@@ -248,24 +268,36 @@ namespace BossRush.Systems
                 SummonBoss(NPCID.Spazmatism);
             }
             isSummoning = false;
-            
+            if (Main.dedServ)
+            {
+                NetMessage.SendData(MessageID.WorldData);
+            }
         }
-
         private int SpawnBossNearPlayer(Player chosenPlayer, int bossType)
         {
             if (Main.netMode == NetmodeID.MultiplayerClient)
             {
+                BossRush.logger.Debug("Not spawningboss near pal;yer because multiplayer");
                 return 0;
+            }
+            if (Main.dedServ)
+            {
+                BossRush.logger.Debug("Spawningboss near player on dedserv");
+                BossRush.logger.Debug($"Boss rush is active : {IsBossRushMode}");
             }
             int spawnX = (int)(chosenPlayer.position.X + Main.rand.Next(-300, 301) + 150);
             int spawnY = (int)(chosenPlayer.position.Y - 600f);
             if (bossType == NPCID.WallofFlesh)
             {
                 spawnX = (int)chosenPlayer.position.X;
-                spawnY = (Main.UnderworldLayer + 20) * 16; // spawn where the underworld is usually opened up
+                spawnY = (Main.UnderworldLayer + 40) * 16; // spawn where the underworld is usually opened up
             }
             
             int spawnedIndex = NPC.NewNPC(new EntitySource_BossSpawn(chosenPlayer), spawnX, spawnY, bossType, 1);
+            if (Main.dedServ)
+            {
+                NetMessage.SendData(MessageID.SyncNPC);
+            }
 
             Main.NewText($"SummonBoss: NewNPC returned index={spawnedIndex} for bossID={bossType}");
 
