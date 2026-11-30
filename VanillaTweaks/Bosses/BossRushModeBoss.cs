@@ -75,6 +75,16 @@ namespace BossRush.VanillaTweaks.Bosses
         {
             if (BossRushSystem.IsBossRushMode)
             {
+
+                if (npc.type != BossRushSystem.CurrentBoss.Type
+                && !BossRushSystem.CurrentBoss.extraEnemiesToBuff.Contains(npc.type))
+                {
+                    npc.active = false;
+                    npc.netUpdate = true;
+                }
+
+
+
                 if (!(BossRushSystem.CurrentBoss.OnSpawn == null) && npc.type == BossRushSystem.CurrentBoss.Type)
                 {
                     BossRushSystem.CurrentBoss.OnSpawn(npc, source);
