@@ -28,6 +28,7 @@ namespace BossRush
                         ModContent.GetInstance<BossRushSystem>().StartFight();
                     }
                     break;
+                // probably wont happen ever
                 case "WOFteleport":
                     Logger.Info("Received WOFteleport packet");
                     var tpPos = reader.ReadVector2();

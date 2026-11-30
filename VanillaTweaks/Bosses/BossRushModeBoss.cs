@@ -22,8 +22,8 @@ namespace BossRush.VanillaTweaks.Bosses
         private Vector2 lastPosition;
         private bool hasLastPosition;
         public bool hasWOFTeleported = false;
-        const int WOFTELEPORTSTYLE = TeleportationStyleID.RecallPotion; 
-        
+        const int WOFTELEPORTSTYLE = TeleportationStyleID.RecallPotion;
+
         public override void SetDefaults(NPC npc)
         {
             if (BossRushSystem.IsBossRushMode)
@@ -44,7 +44,7 @@ namespace BossRush.VanillaTweaks.Bosses
 
             }
             npc.netUpdate = true;
-            
+
         }
         public override void SendExtraAI(NPC npc, BitWriter bitWriter, BinaryWriter binaryWriter)
         {
@@ -101,7 +101,7 @@ namespace BossRush.VanillaTweaks.Bosses
                 var bossRushSystem = ModContent.GetInstance<BossRushSystem>();
                 var searchCenter = npc.Center;
                 var searchArea = new Rectangle((int)searchCenter.X - 200, (int)searchCenter.Y, 400, 400);
-                var tpPos = Utils.FindValidTpPos(searchArea, searchCenter,  6);
+                var tpPos = Utils.FindValidTpPos(searchArea, searchCenter, 6);
                 foreach (Player p in bossRushSystem.Players)
                 {
                     if (!p.active || !Utils.IsValidTeleportPosition(tpPos, p.Size))
@@ -118,8 +118,8 @@ namespace BossRush.VanillaTweaks.Bosses
                         BossRush.logger.Info($"Teleport {p.name} to tpPos at {tpPos}");
                         NetMessage.SendData(MessageID.TeleportEntity);
                         WOFTeleport(p, tpPos, WOFTELEPORTSTYLE);
-                        
-                        
+
+
                         BossRush.logger.Info("Should have tped");
                     }
                     else
@@ -127,12 +127,12 @@ namespace BossRush.VanillaTweaks.Bosses
                         BossRush.logger.Info($"Asking server for teleport {p.name} to tpPos at {tpPos}");
                         AskServerForTp(tpPos, p.whoAmI);
                     }
-                    
+
                 }
                 bossRushModeBoss.hasWOFTeleported = true;
-                
+
             }
-            SpeedUpNPC(npc, BossRushSystem.WOFSpeedMultiplier, BossRushSystem.WOFMaxSpeed); 
+            SpeedUpNPC(npc, BossRushSystem.WOFSpeedMultiplier, BossRushSystem.WOFMaxSpeed);
         }
         public static void OnWOFKill(NPC npc, BossRushModeBoss globalNPC)
         {
@@ -150,8 +150,8 @@ namespace BossRush.VanillaTweaks.Bosses
                     BossRush.logger.Info($"Asking server for teleport {p.name} to tpPos at {tpPos}");
                     AskServerForTp(tpPos, p.whoAmI);
                 }
-                
-                
+
+
             }
         }
         private static void WOFTeleport(Player p, Vector2 tpPos, int style)
@@ -225,7 +225,7 @@ namespace BossRush.VanillaTweaks.Bosses
             }
 
         }
-        
+
         // ts pmo icl
         public override void OnKill(NPC npc)
         {

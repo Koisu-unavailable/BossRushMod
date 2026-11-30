@@ -32,7 +32,7 @@ namespace NpcItemFinder.UI
         public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers)
         {
             int mouseTextIndex = layers.FindIndex(layer =>
-                layer.Name.Equals("Vanilla: Mouse Text")
+                layer.Name.Equals("Vanilla: Hide UI Toggle")
             );
             if (mouseTextIndex != -1)
             {
