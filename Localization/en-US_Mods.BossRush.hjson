@@ -17,4 +17,5 @@ Misc: {
 	overdosed: "{0} took too much {$Mods.BossRush.Items.BossRushSummon.DisplayName}"
 	Dizzy: You feel awash with uneasiniess (CHANGE)
 	PartyGirlNew: Look at what I made, ADD MORE PIZZA MOVIE
+	TooDangerous: It's too dangerous to be do drugs right now
 }

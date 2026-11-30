@@ -155,7 +155,18 @@ namespace BossRush.Systems
                 return;
             }
             BossRush.logger.Info("Starting Boss Rush");
-
+            if (NPC.AnyDanger())
+            {
+                if (Main.netMode == NetmodeID.SinglePlayer)
+                {
+                    Main.NewText(Language.GetText("Mods.BossRush.Misc.TooDangerous"), new Color(255, 240, 20));
+                }
+                else if (Main.dedServ)
+                {
+                    ChatHelper.BroadcastChatMessage(Language.GetText("Mods.BossRush.Misc.TooDangerous").ToNetworkText(), new Color(255, 240, 20));
+                }
+                return;
+            }
             Phase = BossRushPhase.Intro;
             Players = Main.player
                 .Where(p => p.active && p.position.Distance(summoner.position) < 500)
