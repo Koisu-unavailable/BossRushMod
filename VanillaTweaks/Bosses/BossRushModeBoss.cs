@@ -22,6 +22,7 @@ namespace BossRush.VanillaTweaks.Bosses
         private Vector2 lastPosition;
         private bool hasLastPosition;
         public bool hasWOFTeleported = false;
+        const int WOFTELEPORTSTYLE = TeleportationStyleID.RecallPotion; 
         
         public override void SetDefaults(NPC npc)
         {
@@ -109,15 +110,67 @@ namespace BossRush.VanillaTweaks.Bosses
                         continue;
                     }
 
-                    // ~~teleport is only called on server in multiplayer so p.Teleport is fine here~~
                     Main.NewText($"WOFPostAI: TPing player: {p.name} to {tpPos}");
                     p.GetModPlayer<BossRushPlayer>().previousPos = p.position;
-                    p.Teleport(tpPos, TeleportationStyleID.TeleportationPotion);
+                    // technically should be only run on the server but js in case
+                    if (Main.netMode != NetmodeID.MultiplayerClient)
+                    {
+                        BossRush.logger.Info($"Teleport {p.name} to tpPos at {tpPos}");
+                        NetMessage.SendData(MessageID.TeleportEntity);
+                        WOFTeleport(p, tpPos, WOFTELEPORTSTYLE);
+                        
+                        
+                        BossRush.logger.Info("Should have tped");
+                    }
+                    else
+                    {
+                        BossRush.logger.Info($"Asking server for teleport {p.name} to tpPos at {tpPos}");
+                        AskServerForTp(tpPos, p.whoAmI);
+                    }
+                    
                 }
                 bossRushModeBoss.hasWOFTeleported = true;
                 
             }
             SpeedUpNPC(npc, BossRushSystem.WOFSpeedMultiplier, BossRushSystem.WOFMaxSpeed); 
+        }
+        public static void OnWOFKill(NPC npc, BossRushModeBoss globalNPC)
+        {
+            var bossRushSystem = ModContent.GetInstance<BossRushSystem>();
+            foreach (Player p in bossRushSystem.Players)
+            {
+                var tpPos = p.GetModPlayer<BossRushPlayer>().previousPos;
+                if (Main.netMode != NetmodeID.MultiplayerClient)
+                {
+                    BossRush.logger.Info($"Teleport {p.name} to tpPos at {tpPos}");
+                    WOFTeleport(p, tpPos, WOFTELEPORTSTYLE);
+                }
+                else
+                {
+                    BossRush.logger.Info($"Asking server for teleport {p.name} to tpPos at {tpPos}");
+                    AskServerForTp(tpPos, p.whoAmI);
+                }
+                
+                
+            }
+        }
+        private static void WOFTeleport(Player p, Vector2 tpPos, int style)
+        {
+            p.Teleport(tpPos, style);
+            if (Main.dedServ)
+            {
+                RemoteClient.CheckSection(p.whoAmI, p.Center);
+                BossRush.logger.Info($"Section for {p.name} at {tpPos} is loaded");
+            }
+            NetMessage.SendData(MessageID.TeleportEntity, -1, -1, null, 0, (float)p.whoAmI, p.position.X, p.position.Y, style, 0, 0);
+        }
+        private static void AskServerForTp(Vector2 tpPos, int whoAmI)
+        {
+            ModPacket bossRushPacket = ModContent.GetInstance<BossRush>().GetPacket();
+            bossRushPacket.Write("WOFteleport");
+            bossRushPacket.WriteVector2(tpPos);
+            bossRushPacket.Write7BitEncodedInt(whoAmI);
+            bossRushPacket.Send();
         }
         public static void EocPostAI(NPC npc, BossRushModeBoss globalNPC)
         {
@@ -172,14 +225,7 @@ namespace BossRush.VanillaTweaks.Bosses
             }
 
         }
-        public static void OnWOFKill(NPC npc, BossRushModeBoss globalNPC)
-        {
-            var bossRushSystem = ModContent.GetInstance<BossRushSystem>();
-            foreach (Player p in bossRushSystem.Players)
-            {
-                p.Teleport(p.GetModPlayer<BossRushPlayer>().previousPos, TeleportationStyleID.TeleportationPotion);
-            }
-        }
+        
         // ts pmo icl
         public override void OnKill(NPC npc)
         {

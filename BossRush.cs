@@ -1,8 +1,11 @@
 using System.IO;
 using BossRush.Systems;
+using Humanizer;
 using log4net;
+using MonoMod.Utils;
 using Terraria;
 using Terraria.Audio;
+using Terraria.ID;
 using Terraria.ModLoader;
 
 namespace BossRush
@@ -12,17 +15,31 @@ namespace BossRush
         public static ILog logger => ModContent.GetInstance<BossRush>().Logger;
         public override void Load()
         {
-            
+
         }
         public override void HandlePacket(BinaryReader reader, int whoAmI)
         {
-            if (reader.ReadString() == "summon")
+            switch (reader.ReadString())
             {
-                if (Main.dedServ)
-                {
-                    ModContent.GetInstance<BossRushSystem>().StartFight();
-                }
-                
+                case "summon":
+                    Logger.Info("Received summon packet");
+                    if (Main.dedServ)
+                    {
+                        ModContent.GetInstance<BossRushSystem>().StartFight();
+                    }
+                    break;
+                case "WOFteleport":
+                    Logger.Info("Received WOFteleport packet");
+                    var tpPos = reader.ReadVector2();
+                    int index = reader.Read7BitEncodedInt();
+                    if (Main.dedServ)
+                    {
+                        Main.player[index].Teleport(tpPos, TeleportationStyleID.TeleportationPotion);
+                    }
+                    break;
+                default:
+                    Logger.Fatal("Unkown packet");
+                    break;
             }
 
         }
