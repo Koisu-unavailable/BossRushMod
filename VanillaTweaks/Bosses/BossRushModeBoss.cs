@@ -7,6 +7,7 @@ using Mono.CompilerServices.SymbolWriter;
 using Steamworks;
 using Terraria;
 using Terraria.DataStructures;
+using Terraria.GameContent.ItemDropRules;
 using Terraria.ID;
 using Terraria.ModLoader;
 using Terraria.ModLoader.IO;
@@ -162,6 +163,7 @@ namespace BossRush.VanillaTweaks.Bosses
                 }
                 else
                 {
+                    // this should never happen
                     BossRush.logger.Info($"Asking server for teleport {p.name} to tpPos at {tpPos}");
                     AskServerForTp(tpPos, p.whoAmI);
                 }
@@ -263,11 +265,14 @@ namespace BossRush.VanillaTweaks.Bosses
             }
             npc.netUpdate = true;
         }
-        public override void ModifyNPCLoot(NPC npc, NPCLoot npcLoot)
-        {
-            // this is permanant
-            base.ModifyNPCLoot(npc, npcLoot);
-            // npcLoot.RemoveWhere(_ => true); // remove all loot
-        }
+        // public override bool PreKill(NPC npc)
+        // {
+        //     if (BossRushSystem.IsBossRushMode)
+        //     {
+                
+        //     }
+        //     return true;
+        // }
+       
     }
 }

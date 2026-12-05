@@ -45,6 +45,7 @@ public class BossRushPlayer : ModPlayer
         }
         diedDuringBossRush = false;
     }
+    
         
     
 

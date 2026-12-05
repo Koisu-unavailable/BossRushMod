@@ -51,7 +51,10 @@ public class BossRushIntro : Cutscene
     override public void Update()
     {
         
-        // blinkShader?.Activate();
+        if (!Main.dedServ)
+        {
+            Filters.Scene.Activate("BossRush:Flashbang").GetShader().UseColor(Color.White).UseOpacity(1);
+        }
     }
     public override void OnEnd()
     {
@@ -65,7 +68,10 @@ public class BossRushIntro : Cutscene
         {
             ModContent.GetInstance<BossRushSystem>().StartFight();
         }
-        
+        if (!Main.dedServ)
+        {
+            Filters.Scene["BossRush:Flashbang"].Deactivate();
+        }
         // blinkShader?.Deactivate();
         // SoundEngine.PlaySound(alert);
     }

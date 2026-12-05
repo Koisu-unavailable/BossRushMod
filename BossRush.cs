@@ -1,10 +1,10 @@
 using System.IO;
 using BossRush.Systems;
-using Humanizer;
 using log4net;
-using MonoMod.Utils;
+using Microsoft.Xna.Framework.Graphics;
+using ReLogic.Content;
 using Terraria;
-using Terraria.Audio;
+using Terraria.Graphics.Effects;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -15,7 +15,12 @@ namespace BossRush
         public static ILog logger => ModContent.GetInstance<BossRush>().Logger;
         public override void Load()
         {
-
+            if (!Main.dedServ)
+            {
+                Asset<Effect> flashbangShader = this.Assets.Request<Effect>("Assets/Shaders/Colour");
+                Filters.Scene["BossRush:Flashbang"] = new Filter(
+                    new Terraria.Graphics.Shaders.ScreenShaderData(flashbangShader, "Pass1"), EffectPriority.High);
+            }
         }
         public override void HandlePacket(BinaryReader reader, int whoAmI)
         {

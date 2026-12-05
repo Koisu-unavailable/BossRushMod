@@ -15,6 +15,8 @@ using System.IO;
 using Terraria.ModLoader.IO;
 using MonoMod.Utils;
 using System.Collections.Generic;
+using Microsoft.Xna.Framework.Graphics;
+using ReLogic.Content;
 
 namespace BossRush.Systems
 {
@@ -113,7 +115,8 @@ namespace BossRush.Systems
         // timer in frames for how long to wait to end boss rush when no bosses are alive
         public const int DEACTIVATIONTIME = 10;
         public int deactivateTimer = 0;
-        // stored in BossRushSystem so they can be editing in game with dragon lens
+        
+        // stored in BossRushSystem so they can be edited in game with dragon lens
         #region Boss Difficulty Modifiers
         public static float eocSpeedMultiplier = 1.5f;
         public static float eocMaxSpeed = 18f; // I calcuated this to be around the max speed
@@ -131,6 +134,7 @@ namespace BossRush.Systems
             writer.WriteNullTerminatedString(Utils.EncodeIntArrayAsStr([.. playerIndexs]));
             writer.Write7BitEncodedInt(deactivateTimer);
         }
+        
         public override void NetReceive(BinaryReader reader)
         {
 
