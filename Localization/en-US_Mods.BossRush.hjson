@@ -20,3 +20,19 @@ Misc: {
 	TooDangerous: It's too dangerous to be do drugs right now
 	Seizure: "{0} had a drug-induced seizure and perished"
 }
+
+Configs: {
+	BossRushConfig: {
+		DisplayName: Fight Config
+		Headers.fight: Fight
+
+		EnableBossAIModificationsDuringBossRush: {
+			Label: Enable Boss AI Modifications During Boss Rush
+			Tooltip:
+				'''
+				When true, certain bosses during the boss rush will have their AI modified to be more difficult. 
+				 (The wall of flesh will have it's AI modified regardless to teleport the player to and from the underworld)
+				'''
+		}
+	}
+}

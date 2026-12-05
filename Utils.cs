@@ -83,7 +83,6 @@ namespace BossRush
         }
         public static List<int> DecodeStrAsIntArr(string arr)
         {
-            BossRush.logger.Fatal($"THIS is arr: {arr}");
             if (arr == "")
             {
 

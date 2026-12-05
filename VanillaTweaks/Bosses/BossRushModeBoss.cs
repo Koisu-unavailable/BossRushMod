@@ -65,6 +65,11 @@ namespace BossRush.VanillaTweaks.Bosses
             {
                 if (!(BossRushSystem.CurrentBoss.PostAI == null) && npc.type == BossRushSystem.CurrentBoss.Type)
                 {
+                    bool modifyAi = ModContent.GetInstance<BossRushConfig>().EnableBossAIModificationsDuringBossRush;
+                    if (!modifyAi && BossRushSystem.CurrentBoss != NPCID.WallofFlesh)
+                    {
+                        return;
+                    }
                     BossRushSystem.CurrentBoss.PostAI(npc, this);
                 }
 

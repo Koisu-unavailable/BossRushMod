@@ -128,7 +128,6 @@ namespace BossRush.Systems
             writer.Write7BitEncodedInt((int)currentBossIndex);
             writer.Write7BitEncodedInt((int)Phase);
             List<int> playerIndexs = Players.ToList().ConvertAll(p => p.whoAmI);
-            playerIndexs.ForEach(i => BossRush.logger.Fatal(i));
             writer.WriteNullTerminatedString(Utils.EncodeIntArrayAsStr([.. playerIndexs]));
             writer.Write7BitEncodedInt(deactivateTimer);
         }
