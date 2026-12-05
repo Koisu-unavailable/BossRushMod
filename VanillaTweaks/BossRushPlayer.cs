@@ -22,12 +22,15 @@ public class BossRushPlayer : ModPlayer
     public override void Kill(double damage, int hitDirection, bool pvp, PlayerDeathReason damageSource)
     {
         BossRushSystem bossRushSystem = ModContent.GetInstance<BossRushSystem>();
-        if (bossRushSystem.IsBossRushMode)
+        if (!bossRushSystem.IsBossRushMode)
         {
-            diedDuringBossRush = true;
-            bossRushSystem.EndBossRush(false);
-            Player.respawnTimer = 1;
-        }}
+            return;
+        }
+
+        diedDuringBossRush = true;
+        Player.respawnTimer = 1;
+        bossRushSystem.EndBossRush(false);
+    }
 
 
 

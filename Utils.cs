@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using Humanizer;
 using Microsoft.Xna.Framework;
 using Terraria;
 
@@ -68,6 +69,10 @@ namespace BossRush
         }
         public static string EncodeIntArrayAsStr(int[] arr)
         {
+            if (arr.Length == 1)
+            {
+                return arr[0].ToString();
+            }
             StringBuilder s = new();
             foreach (int i in arr)
             {
@@ -78,7 +83,37 @@ namespace BossRush
         }
         public static List<int> DecodeStrAsIntArr(string arr)
         {
-            return arr.Split(" ").ToList().ConvertAll(s => int.Parse(s));
+            BossRush.logger.Fatal($"THIS is arr: {arr}");
+            if (arr == "")
+            {
+
+                return [];
+            }
+            if (arr.Length == 1)
+            {
+                try
+                {
+                    return [int.Parse(arr)];
+                }
+                catch (FormatException e)
+                {
+                    BossRush.logger.Fatal($"Couldnt parse arr: {arr} with length {arr.Length}");
+                    throw;
+                }
+            }
+            return arr.Split(" ").ToList().ConvertAll<int>(s =>
+            {
+                try
+                {
+                    return int.Parse(s);
+                }
+                catch (FormatException e)
+                {
+                    BossRush.logger.Fatal($"Couldnt parse arr: {arr} with length {arr.Length}");
+                    BossRush.logger.Fatal($"Couldnt parse s: {s}");
+                    throw;
+                }
+            });
         }
     }
 }

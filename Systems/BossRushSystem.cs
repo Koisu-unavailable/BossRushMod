@@ -51,17 +51,17 @@ namespace BossRush.Systems
         [
             new Boss(){Type = NPCID.KingSlime, Health = 10000, Damage = 300, extraEnemiesToBuff = [NPCID.SlimeSpiked, NPCID.BlueSlime]},
             new Boss(){Type = NPCID.EyeofCthulhu, Health = 15000, Damage = 100, PostAI = BossRushModeBoss.EocPostAI, extraEnemiesToBuff = [NPCID.ServantofCthulhu]},
-            new Boss(){Type = NPCID.Deerclops, healthMult = 3, DamageMult = 5, 
+            new Boss(){Type = NPCID.Deerclops, healthMult = 3, DamageMult = 5,
                 extraProjectilesToBuff = [ProjectileID.DeerclopsIceSpike, ProjectileID.DeerclopsRangedProjectile, ProjectileID.InsanityShadowHostile]},
             new Boss(){Type = NPCID.QueenBee, healthMult = 5, DamageMult = 2, extraProjectilesToBuff = [ProjectileID.QueenBeeStinger], extraEnemiesToBuff = [NPCID.Bee]},
             new Boss(){Type = NPCID.BrainofCthulhu, healthMult = 10, DamageMult = 3, extraEnemiesToBuff = [NPCID.Creeper]},
             new Boss(){Type = NPCID.EaterofWorldsHead, healthMult = 20, DamageMult = 4,
                 extraEnemiesToBuff = [NPCID.EaterofSouls, NPCID.EaterofWorldsBody, NPCID.EaterofWorldsTail, NPCID.VileSpit]},
-            new Boss(){Type = NPCID.SkeletronHead, healthMult = 9, DamageMult = 3, 
-            extraEnemiesToBuff = [NPCID.DarkCaster, NPCID.SkeletronHand], 
+            new Boss(){Type = NPCID.SkeletronHead, healthMult = 9, DamageMult = 3,
+            extraEnemiesToBuff = [NPCID.DarkCaster, NPCID.SkeletronHand],
             extraProjectilesToBuff = [ProjectileID.Skull]},
-            new Boss(){Type = NPCID.WallofFlesh, healthMult = 10, DamageMult = 3, 
-            extraEnemiesToBuff = [NPCID.TheHungry, NPCID.TheHungryII, NPCID.FireImp, NPCID.BurningSphere, NPCID.LeechBody, NPCID.LeechHead, NPCID.LeechTail], 
+            new Boss(){Type = NPCID.WallofFlesh, healthMult = 10, DamageMult = 3,
+            extraEnemiesToBuff = [NPCID.TheHungry, NPCID.TheHungryII, NPCID.FireImp, NPCID.BurningSphere, NPCID.LeechBody, NPCID.LeechHead, NPCID.LeechTail],
             extraProjectilesToBuff = [ProjectileID.EyeBeam], PostAI = BossRushModeBoss.WofPostAI, OnKill = BossRushModeBoss.OnWOFKill},
             new Boss(){Type = NPCID.QueenSlimeBoss, healthMult = 7, DamageMult = 2,
             extraEnemiesToBuff = [NPCID.QueenSlimeMinionBlue, NPCID.QueenSlimeMinionPink, NPCID.QueenSlimeMinionPurple],
@@ -110,6 +110,9 @@ namespace BossRush.Systems
 
         public Boss CurrentBoss => allBosses[currentBossIndex];
 
+        // timer in frames for how long to wait to end boss rush when no bosses are alive
+        public const int DEACTIVATIONTIME = 10;
+        public int deactivateTimer = 0;
         // stored in BossRushSystem so they can be editing in game with dragon lens
         #region Boss Difficulty Modifiers
         public static float eocSpeedMultiplier = 1.5f;
@@ -125,17 +128,20 @@ namespace BossRush.Systems
             writer.Write7BitEncodedInt((int)currentBossIndex);
             writer.Write7BitEncodedInt((int)Phase);
             List<int> playerIndexs = Players.ToList().ConvertAll(p => p.whoAmI);
+            playerIndexs.ForEach(i => BossRush.logger.Fatal(i));
             writer.WriteNullTerminatedString(Utils.EncodeIntArrayAsStr([.. playerIndexs]));
+            writer.Write7BitEncodedInt(deactivateTimer);
         }
         public override void NetReceive(BinaryReader reader)
         {
-            
+
             reader.ReadFlags(out Main.getGoodWorld, out bool active, out isSummoning);
             IsBossRushMode = active;
             currentBossIndex = reader.Read7BitEncodedInt();
             Phase = (BossRushPhase)reader.Read7BitEncodedInt();
             string players_arr = reader.ReadNullTerminatedString();
             Players = Utils.DecodeStrAsIntArr(players_arr).ConvertAll(i => Main.player[i]).ToArray();
+            deactivateTimer = reader.Read7BitEncodedInt();
 
         }
         public void Reset()
@@ -146,6 +152,7 @@ namespace BossRush.Systems
             currentBossIndex = 0;
             Phase = BossRushPhase.None;
             isSummoning = false;
+            deactivateTimer = 0;
         }
         public void StartBossRush(Player summoner)
         {
@@ -195,6 +202,22 @@ namespace BossRush.Systems
             {
                 Main.dayTime = false;
                 Main.time = Main.nightLength - 1;
+                if (!NPC.AnyNPCs((int)CurrentBoss.Type))
+                {
+                    if (deactivateTimer < DEACTIVATIONTIME)
+                    {
+                        deactivateTimer++;
+                        return;
+                    }
+                    // KILL EVERYONE, RUSH OVER
+                    foreach (Player p in Players)
+                    {
+                        p.KillMe(PlayerDeathReason.ByCustomReason(Language
+                                .GetText("Mods.BossRush.Misc.Seizure")
+                                .WithFormatArgs(p.name)
+                                .ToNetworkText()), double.MaxValue, 1);
+                    }
+                }
             }
         }
 
@@ -207,7 +230,7 @@ namespace BossRush.Systems
             }
             BossRush.logger.Info("Starting Boss Rush fight mode");
             Phase = BossRushPhase.Prehardmode;
-            
+
             Main.getGoodWorld = true;
             if (Main.dedServ)
             {
@@ -225,6 +248,12 @@ namespace BossRush.Systems
             {
                 Main.NewText("You Won!");
             }
+
+            if (Main.netMode == NetmodeID.MultiplayerClient)
+            {
+                return;
+            }
+
             Reset();
             NetMessage.SendData(MessageID.WorldData);
         }
@@ -303,7 +332,7 @@ namespace BossRush.Systems
                 spawnX = (int)chosenPlayer.position.X;
                 spawnY = (Main.UnderworldLayer + 40) * 16; // spawn where the underworld is usually opened up
             }
-            
+
             int spawnedIndex = NPC.NewNPC(new EntitySource_BossSpawn(chosenPlayer), spawnX, spawnY, bossType, 1);
             if (Main.dedServ)
             {
@@ -332,7 +361,7 @@ namespace BossRush.Systems
             else if (Main.dedServ)
             {
                 ChatHelper.BroadcastChatMessage(NetworkText.FromKey("Announcement.HasAwoken", [spawnedBoss.GetTypeNetName()]), new Color(175, 75, 255));
-                
+
             }
             if (Main.dedServ)
             {
@@ -371,7 +400,7 @@ namespace BossRush.Systems
                 Main.NewText($"SummonBoss: invalid chosen player {chosenPlayer.whoAmI} for boss {bossID}; picking another player");
                 chosenPlayer = Players.FirstOrDefault(player => player.active && !player.dead) ?? chosenPlayer;
             }
-            
+
             return SpawnBossNearPlayer(chosenPlayer, (int)bossID) >= 0;
         }
     }
