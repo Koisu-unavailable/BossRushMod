@@ -19,7 +19,7 @@ namespace BossRush
             {
                 Asset<Effect> flashbangShader = this.Assets.Request<Effect>("Assets/Shaders/Colour");
                 Filters.Scene["BossRush:Flashbang"] = new Filter(
-                    new Terraria.Graphics.Shaders.ScreenShaderData(flashbangShader, "Pass1"), EffectPriority.High);
+                    new Terraria.Graphics.Shaders.ScreenShaderData(flashbangShader, "Pass1"), EffectPriority.VeryHigh );
             }
         }
         public override void HandlePacket(BinaryReader reader, int whoAmI)

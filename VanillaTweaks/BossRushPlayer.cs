@@ -1,8 +1,10 @@
 using BossRush.Systems;
+using Luminance.Core.Cutscenes;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
+using Terraria.Localization;
 using Terraria.ModLoader;
 
 
@@ -13,23 +15,27 @@ public class BossRushPlayer : ModPlayer
     // the previous position of the player before it waas teleported to the WOF
     public Vector2 previousPos;
     private bool diedDuringBossRush;
-    private SoundStyle reviveSFX;
-    public override void OnEnterWorld()
-    {
-        reviveSFX = new SoundStyle("BossRush/Assets/Sound/revive", SoundType.Sound);
-    }
-
+    
     public override void Kill(double damage, int hitDirection, bool pvp, PlayerDeathReason damageSource)
     {
         BossRushSystem bossRushSystem = ModContent.GetInstance<BossRushSystem>();
         if (!bossRushSystem.IsBossRushMode)
         {
+            
             return;
         }
-
+        foreach (Player p in bossRushSystem.Players)
+        {
+                p.KillMe(PlayerDeathReason.ByCustomReason(Language
+                                .GetText("Mods.BossRush.Misc.Seizure")
+                                .WithFormatArgs(p.name)
+                                .ToNetworkText()), double.MaxValue, 1);
+                    
+        }
         diedDuringBossRush = true;
         Player.respawnTimer = 1;
         bossRushSystem.EndBossRush(false);
+        
     }
 
 
@@ -41,13 +47,11 @@ public class BossRushPlayer : ModPlayer
         bool shouldPlayReviveSound = diedDuringBossRush && !bossRushSystem.IsBossRushMode;
         if (shouldPlayReviveSound && !Main.dedServ && Main.myPlayer == Player.whoAmI)
         {
-            SoundEngine.PlaySound(reviveSFX);
+            bossRushSystem.BeginFlashbang();
         }
         diedDuringBossRush = false;
+
     }
-    
-        
-    
 
     public override void PostUpdate()
     {

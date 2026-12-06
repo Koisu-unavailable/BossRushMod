@@ -17,6 +17,7 @@ using MonoMod.Utils;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
+using Terraria.Graphics.Effects;
 
 namespace BossRush.Systems
 {
@@ -113,9 +114,14 @@ namespace BossRush.Systems
         public Boss CurrentBoss => allBosses[currentBossIndex];
 
         // timer in frames for how long to wait to end boss rush when no bosses are alive
-        public const int DEACTIVATIONTIME = 10;
-        public int deactivateTimer = 0;
-        
+        private const int DEACTIVATIONTIME = 10;
+        private int deactivateTimer = 0;
+
+        private const int FLASHBANGDURATION = 60; // half a second
+
+        private int flashbangTimer = 0;
+        private bool flashbangActive = false;
+        private SoundStyle reviveSFX;
         // stored in BossRushSystem so they can be edited in game with dragon lens
         #region Boss Difficulty Modifiers
         public static float eocSpeedMultiplier = 1.5f;
@@ -134,7 +140,7 @@ namespace BossRush.Systems
             writer.WriteNullTerminatedString(Utils.EncodeIntArrayAsStr([.. playerIndexs]));
             writer.Write7BitEncodedInt(deactivateTimer);
         }
-        
+
         public override void NetReceive(BinaryReader reader)
         {
 
@@ -156,6 +162,18 @@ namespace BossRush.Systems
             Phase = BossRushPhase.None;
             isSummoning = false;
             deactivateTimer = 0;
+            flashbangTimer = 0;
+            flashbangActive = false;
+        }
+
+        public override void Load()
+        {
+            reviveSFX = new SoundStyle("BossRush/Assets/Sound/revive", SoundType.Sound);
+        }
+
+        public void BeginFlashbang()
+        {
+            flashbangActive = true;
         }
         public void StartBossRush(Player summoner)
         {
@@ -195,8 +213,86 @@ namespace BossRush.Systems
             var scene = new BossRushIntro();
             CutsceneManager.QueueCutscene(scene);
         }
+
+        public static float BezierOpacity(float progress)
+        {
+            progress = Math.Clamp(progress, 0f, 1f);
+
+            float t = progress;
+
+            for (int i = 0; i < 10; i++)
+            {
+                float u = 1f - t;
+
+                // Cubic Bezier X coordinate
+                float x =
+                    3f * u * u * t * 0.96f +
+                    3f * u * t * t * 0.69f +
+                    t * t * t;
+
+                // Derivative of X
+                float dx =
+                    3f * u * u * 0.96f +
+                    6f * u * t * (0.69f - 0.96f) +
+                    3f * t * t * (1f - 0.69f);
+
+                if (MathF.Abs(dx) < 0.00001f)
+                    break;
+
+                t -= (x - progress) / dx;
+                t = Math.Clamp(t, 0f, 1f);
+            }
+
+            float uFinal = 1f - t;
+
+            // Cubic Bezier Y coordinate
+            return Math.Clamp(
+                3f * uFinal * uFinal * t * -0.06f +
+                3f * uFinal * t * t * 0.90f +
+                t * t * t, 0f, 1f);
+        }
         public override void PostUpdateEverything()
         {
+            if (!Main.dedServ && flashbangActive)
+            {
+                if (flashbangTimer == 0)
+                {
+                    SoundEngine.PlaySound(reviveSFX);
+                    BossRush.logger.Fatal("SHOULD HEAR SOUND");
+                }
+                if (flashbangTimer > FLASHBANGDURATION)
+                {
+                    BossRush.logger.Fatal("SHADER DEACTIVE");
+                    Filters.Scene["BossRush:Flashbang"].Deactivate();
+                    flashbangTimer = 0;
+                    flashbangActive = false;
+                    return;
+                }
+                float progress = (float)flashbangTimer / FLASHBANGDURATION;
+                BossRush.logger.Fatal($"BEZIURE OPACITY: {1f - BezierOpacity(progress)}");
+                float opacity = 1f;
+                if (!Filters.Scene["BossRush:Flashbang"].IsActive())
+                {
+                    Filters.Scene.Activate("BossRush:Flashbang")
+                        .GetShader()
+                        .UseColor(Color.White)
+                        .UseOpacity(Math.Clamp(opacity, 0f, 1f)).UseGlobalOpacity(1f);
+
+                }
+                else
+                {
+                    Filters.Scene["BossRush:Flashbang"]
+                        .GetShader()
+                        .UseColor(Color.White)
+                        .UseOpacity(Math.Clamp(opacity, 0f, 1f)).UseGlobalOpacity(1f);
+                }
+                BossRush.logger.Fatal($"PROGRESS: {progress}");
+                BossRush.logger.Fatal("SHADER ACTIVE");
+                flashbangTimer++;
+            }
+
+
+
             if (!Fighting)
             {
                 return;

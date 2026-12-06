@@ -51,10 +51,7 @@ public class BossRushIntro : Cutscene
     override public void Update()
     {
         
-        if (!Main.dedServ)
-        {
-            Filters.Scene.Activate("BossRush:Flashbang").GetShader().UseColor(Color.White).UseOpacity(1);
-        }
+        
     }
     public override void OnEnd()
     {
