@@ -1,2 +1,6 @@
 *.wav filter=lfs diff=lfs merge=lfs -text
 *.png filter=lfs diff=lfs merge=lfs -text
+icon.png filter=lfs diff=lfs merge=lfs -text
+Items/BossRushSummon.png filter=lfs diff=lfs merge=lfs -text
+Items/KillEverythingDead.png filter=lfs diff=lfs merge=lfs -text
+Items/MINTS.pixil filter=lfs diff=lfs merge=lfs -text

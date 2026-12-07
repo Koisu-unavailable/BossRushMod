@@ -5,6 +5,12 @@ using Terraria.Localization;
 using Terraria.ModLoader;
 using BossRush.Systems;
 using System;
+using System.Collections.ObjectModel;
+using Luminance.Common.Utilities;
+using Terraria.UI.Chat;
+using Terraria.GameContent;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 
 namespace BossRush.Items
 {
@@ -35,8 +41,28 @@ namespace BossRush.Items
         public override void SetDefaults()
         {
             Item.CloneDefaults(ItemID.SuspiciousLookingEye);
+            Item.rare = ItemRarityID.Master;
             Item.useStyle = ItemUseStyleID.EatFood;
-            Item.value = Item.buyPrice(1,0,0,0);
+            Item.value = Item.buyPrice(1, 0, 0, 0);
+            Item.maxStack = 1;
+            Item.consumable = false;
+        }
+        public override bool PreDrawTooltipLine(DrawableTooltipLine line, ref int yOffset)
+        {
+            if (line.Text.StartsWith("Mind"))
+            {
+                ChatManager.DrawColorCodedStringWithShadow(
+                    Main.spriteBatch,
+                    line.Font,
+                    line.Text,
+                    new Vector2(line.X, line.Y),
+                    Color.PaleVioletRed.HueShift((float)Math.Sin(Main.time * 0.07)), // 0.07 makes it not too flashy
+                    0f,
+                    line.Origin,
+                    line.BaseScale);
+                return false;
+            }
+            return true;
         }
         public override bool? UseItem(Player player)
         {
@@ -66,7 +92,7 @@ namespace BossRush.Items
                         .WithFormatArgs(player.name)
                         .ToNetworkText()
                 };
-                player.KillMe(reason, Math.Pow(2,30), 0);
+                player.KillMe(reason, Math.Pow(2, 30), 0);
                 return true;
             }
         }

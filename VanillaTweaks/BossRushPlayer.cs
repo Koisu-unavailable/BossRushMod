@@ -1,9 +1,12 @@
 using BossRush.Systems;
 using Luminance.Core.Cutscenes;
 using Microsoft.Xna.Framework;
+using MonoMod.Utils;
 using Terraria;
 using Terraria.Audio;
+using Terraria.Chat;
 using Terraria.DataStructures;
+using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
 
@@ -20,8 +23,7 @@ public class BossRushPlayer : ModPlayer
     {
         BossRushSystem bossRushSystem = ModContent.GetInstance<BossRushSystem>();
         if (!bossRushSystem.IsBossRushMode)
-        {
-            
+        {   
             return;
         }
         foreach (Player p in bossRushSystem.Players)
@@ -60,5 +62,18 @@ public class BossRushPlayer : ModPlayer
             Player.ZoneCrimson = true;
             Player.ZoneCorrupt = true;
         }
+    }
+    public override void OnEnterWorld()
+    {
+        if (ModContent.GetInstance<SpecialFXConfig>().EnableFlashBang)
+        { 
+            if (Main.netMode == NetmodeID.MultiplayerClient)
+            {
+                ModPacket packet = Mod.GetPacket();
+                packet.Write("photo");
+            }
+            Main.NewText("PHOTOSENSITIVTY WARNING: Some effects used in this mod may upset some players. They can be disabled in the mods config.", Color.Red);
+        }
+        
     }
 }

@@ -2,8 +2,13 @@
 
 Items: {
 	BossRushSummon: {
-		DisplayName: M.I.N.T.S
-		Tooltip: INSERT PIZZA MOVIE QUOTE
+		DisplayName: MINTS
+		Tooltip:
+			'''
+			Mind Igniting Neural Tuning Stimulants 
+			This drug will give you an incredible high! It makes you feel like your flaoting on a cloud of lavender being sung to by lollipop pixies... 
+			So long as you take it with food, without food, you'll suffer horrifying hallucinations! Beware!
+			'''
 	}
 
 	KillEverythingDead: {

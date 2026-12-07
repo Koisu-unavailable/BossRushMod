@@ -1,11 +1,14 @@
 using System.IO;
 using BossRush.Systems;
 using log4net;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
 using Terraria;
+using Terraria.Chat;
 using Terraria.Graphics.Effects;
 using Terraria.ID;
+using Terraria.Localization;
 using Terraria.ModLoader;
 
 namespace BossRush
@@ -42,6 +45,10 @@ namespace BossRush
                     {
                         Main.player[index].Teleport(tpPos, TeleportationStyleID.TeleportationPotion);
                     }
+                    break;
+                case "photo":
+                    ChatHelper.DisplayMessageOnClient(
+                        NetworkText.From("PHOTOSENSITIVTY WARNING: Some effects used in this mod may upset some players. They can be disabled in the mods config."), Color.Red, whoAmI);
                     break;
                 default:
                     Logger.Fatal("Unkown packet");
