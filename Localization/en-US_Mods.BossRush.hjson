@@ -35,4 +35,14 @@ Configs: {
 				'''
 		}
 	}
+
+	SpecialFXConfig: {
+		EnableFlashBang: {
+			Tooltip: Enables flashbangs
+			Label: Enable Flashbang
+		}
+
+		Headers.Epilepsy: Epilepsy
+		DisplayName: Special FX Config
+	}
 }

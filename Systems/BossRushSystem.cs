@@ -173,7 +173,11 @@ namespace BossRush.Systems
 
         public void BeginFlashbang()
         {
-            flashbangActive = true;
+            if (ModContent.GetInstance<SpecialFXConfig>().EnableFlashBang)
+            {
+                flashbangActive = true;
+            }
+            
         }
         public void StartBossRush(Player summoner)
         {

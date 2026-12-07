@@ -9,3 +9,11 @@ public class BossRushConfig : ModConfig
     [DefaultValue(true)]
     public bool EnableBossAIModificationsDuringBossRush;
 }
+public class SpecialFXConfig : ModConfig
+{
+    public override ConfigScope Mode => ConfigScope.ClientSide;
+
+    [Header("Epilepsy")]
+    [DefaultValue(true)]
+    public bool EnableFlashBang;
+}
