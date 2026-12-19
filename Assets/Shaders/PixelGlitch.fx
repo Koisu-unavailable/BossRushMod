@@ -4,6 +4,7 @@ float2 uTargetPosition;
 float2 uScreenResolution;
 float uTime;
 
+// TODO: Credit creator
 float hash11(float p)
 {
     float3 p3 = frac(float3(p, p, p) * 0.1031);
