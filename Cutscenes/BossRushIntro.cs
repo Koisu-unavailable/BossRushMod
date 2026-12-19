@@ -1,15 +1,8 @@
-using System;
 using BossRush.Systems;
 using Luminance.Core.Cutscenes;
-using Luminance.Core.Graphics;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Audio;
-using Microsoft.Xna.Framework.Graphics;
-using ReLogic.Content;
 using Terraria;
-using Terraria.Audio;
 using Terraria.Graphics.Effects;
-using Terraria.Graphics.Shaders;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
@@ -18,53 +11,61 @@ namespace BossRush.Cutscenes;
 
 public class BossRushIntro : Cutscene
 {
-    public override int CutsceneLength => 60 * 10;
-    private ManagedScreenFilter blinkShader;
-    private SoundStyle alert;
-    public override void Load()
-    {
-        base.Load();
-        if (!Main.dedServ)
-        {
+    private const int TicksPerSecond = 60;
+    private const float GlitchBandHeight = 400f;
+    private const int MinimumGlitchIntervalSeconds = 10;
+    private const int MaximumGlitchIntervalSeconds = 30;
+    private const float MinimumDisplacement = 2f;
+    private const float MaximumDisplacement = 10f;
 
-            // alert = new SoundStyle("BossRush/Assets/Sound/Alert") {Volume = 2 };
-        }
+    public override int CutsceneLength => 60 * 60;
 
-    }
+    private int nextGlitchStart;
+    private int glitchEnd;
+
     public override void OnBegin()
     {
         Main.NewText(Language.GetText("Mods.BossRush.Misc.Dizzy").ToString(), new Color(175, 75, 255));
-        var bossRushMod = ModContent.GetInstance<BossRush>();
-        // var shader = bossRushMod.Assets.Request<Effect>("Assets/Shaders/AutoloadedEffects/Filters/blink");
-        // if (shader == null)
-        // {
-        //     Main.NewText("JKSSKJJKkkdakdsakdsksdksdkkkk");
-        // }
-        // ShaderManager.SetFilter("blink", new Ref<Effect>(shader.Value));
-        // if (!ShaderManager.TryGetFilter("blink", out blinkShader))
-        // {
-        //     Main.NewText("Could not register the blink filter");
-        //     return;
-        // }
 
-        // blinkShader.TrySetParameter("colour", new Vector4(1, 0.5f, 1, 1));
-        if (!Main.dedServ)
-        {
-            var filter = Filters.Scene["BossRush:Glitch"];
-            Filters.Scene.Activate("BossRush:Glitch");
-            Main.NewText("SGHAHDHHD");
-            Main.NewText(24f * ((float)Timer / CutsceneLength));
-            filter.GetShader().UseIntensity(24f * ((float)Timer / CutsceneLength));
-
-        }
+        nextGlitchStart = 0;
+        glitchEnd = Main.rand.Next(TicksPerSecond / 2, TicksPerSecond + 1);
     }
-    override public void Update()
+
+    public override void Update()
     {
-        var filter = Filters.Scene["BossRush:Glitch"];
-        filter.GetShader().UseGlobalOpacity(1f);
-        filter.GetShader().UseTargetPosition(new Vector2(5f, 200f));
+        if (Main.dedServ)
+            return;
 
+        // After each flash, wait a random 10–30 seconds before the next one.
+        if (Timer >= glitchEnd && Timer >= nextGlitchStart)
+        {
+            nextGlitchStart = glitchEnd + Main.rand.Next(
+                TicksPerSecond * MinimumGlitchIntervalSeconds,
+                TicksPerSecond * MaximumGlitchIntervalSeconds + 1);
+            glitchEnd = nextGlitchStart + Main.rand.Next(TicksPerSecond / 2, TicksPerSecond + 1);
+        }
+
+        // Hold the last flash for the final second so it peaks as the rush starts.
+        bool glitchActive = Timer >= nextGlitchStart && Timer < glitchEnd
+            || Timer >= CutsceneLength - TicksPerSecond;
+
+        if (!glitchActive)
+        {
+            if (Filters.Scene["BossRush:Glitch"].IsActive())
+                Filters.Scene["BossRush:Glitch"].Deactivate();
+            return;
+        }
+
+        if (!Filters.Scene["BossRush:Glitch"].IsActive())
+            Filters.Scene.Activate("BossRush:Glitch");
+
+        float progress = MathHelper.Clamp((float)Timer / CutsceneLength, 0f, 1f);
+        float displacement = MathHelper.Lerp(MinimumDisplacement, MaximumDisplacement, progress);
+        Filters.Scene["BossRush:Glitch"].GetShader()
+            .UseGlobalOpacity(1f)
+            .UseTargetPosition(new Vector2(displacement, GlitchBandHeight));
     }
+
     public override void OnEnd()
     {
         if (Main.netMode != NetmodeID.SinglePlayer)
@@ -77,12 +78,11 @@ public class BossRushIntro : Cutscene
         {
             ModContent.GetInstance<BossRushSystem>().StartFight();
         }
+
         if (!Main.dedServ)
         {
             Filters.Scene["BossRush:Flashbang"].Deactivate();
             Filters.Scene["BossRush:Glitch"].Deactivate();
         }
-        // blinkShader?.Deactivate();
-        // SoundEngine.PlaySound(alert);
     }
 }
