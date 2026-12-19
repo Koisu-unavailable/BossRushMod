@@ -28,7 +28,7 @@ class PartyGirlNPC : GlobalNPC
     {
         WeightedRandom<string> text = new WeightedRandom<string>();
 
-        text.Add(chat, 0.5f);
+        text.Add(chat, 0.2f);
 
         if (NPC.downedMoonlord)
         {

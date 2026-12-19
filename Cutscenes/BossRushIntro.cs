@@ -15,9 +15,10 @@ using Terraria.Localization;
 using Terraria.ModLoader;
 
 namespace BossRush.Cutscenes;
+
 public class BossRushIntro : Cutscene
 {
-    public override int CutsceneLength => 60 * 1;
+    public override int CutsceneLength => 60 * 10;
     private ManagedScreenFilter blinkShader;
     private SoundStyle alert;
     public override void Load()
@@ -47,11 +48,22 @@ public class BossRushIntro : Cutscene
         // }
 
         // blinkShader.TrySetParameter("colour", new Vector4(1, 0.5f, 1, 1));
+        if (!Main.dedServ)
+        {
+            var filter = Filters.Scene["BossRush:Glitch"];
+            Filters.Scene.Activate("BossRush:Glitch");
+            Main.NewText("SGHAHDHHD");
+            Main.NewText(24f * ((float)Timer / CutsceneLength));
+            filter.GetShader().UseIntensity(24f * ((float)Timer / CutsceneLength));
+
+        }
     }
     override public void Update()
     {
-        
-        
+        var filter = Filters.Scene["BossRush:Glitch"];
+        filter.GetShader().UseGlobalOpacity(1f);
+        filter.GetShader().UseTargetPosition(new Vector2(5f, 200f));
+
     }
     public override void OnEnd()
     {
@@ -68,6 +80,7 @@ public class BossRushIntro : Cutscene
         if (!Main.dedServ)
         {
             Filters.Scene["BossRush:Flashbang"].Deactivate();
+            Filters.Scene["BossRush:Glitch"].Deactivate();
         }
         // blinkShader?.Deactivate();
         // SoundEngine.PlaySound(alert);

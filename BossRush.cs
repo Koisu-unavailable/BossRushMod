@@ -2,8 +2,10 @@ using System.IO;
 using BossRush.Systems;
 using log4net;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
+using ReLogic.Content.Readers;
 using Terraria;
 using Terraria.Chat;
 using Terraria.Graphics.Effects;
@@ -22,7 +24,11 @@ namespace BossRush
             {
                 Asset<Effect> flashbangShader = this.Assets.Request<Effect>("Assets/Shaders/Colour");
                 Filters.Scene["BossRush:Flashbang"] = new Filter(
-                    new Terraria.Graphics.Shaders.ScreenShaderData(flashbangShader, "Pass1"), EffectPriority.VeryHigh );
+                    new Terraria.Graphics.Shaders.ScreenShaderData(flashbangShader, "Pass1"), EffectPriority.VeryHigh);
+                Asset<Effect> glitchShader = this.Assets.Request<Effect>("Assets/Shaders/PixelGlitch");
+                Filters.Scene["BossRush:Glitch"] = new Filter(
+                    new Terraria.Graphics.Shaders.ScreenShaderData(glitchShader, "P0"), EffectPriority.VeryHigh);
+                    
             }
         }
         public override void HandlePacket(BinaryReader reader, int whoAmI)
