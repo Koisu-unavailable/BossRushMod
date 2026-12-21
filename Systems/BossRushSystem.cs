@@ -361,6 +361,7 @@ namespace BossRush.Systems
             foreach (int npc in bossRushNPCs)
             {
                 Main.npc[npc].active = false;
+                Main.npc[npc].netUpdate = true;
             }
             Reset();
             NetMessage.SendData(MessageID.WorldData);

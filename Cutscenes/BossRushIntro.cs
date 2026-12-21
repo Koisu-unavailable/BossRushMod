@@ -36,7 +36,6 @@ public class BossRushIntro : Cutscene
     private int glitchEnd;
     private int ringSoundRampTimer;
     private SlotId? ringSoundSlot;
-
     public override void OnBegin()
     {
         Main.NewText(Language.GetText("Mods.BossRush.Misc.Dizzy").ToString(), new Color(175, 75, 255));
