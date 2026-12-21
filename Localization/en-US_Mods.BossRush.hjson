@@ -29,7 +29,11 @@ Misc: {
 Configs: {
 	BossRushConfig: {
 		DisplayName: Fight Config
-		Headers.fight: Fight
+
+		Headers: {
+			fight: Fight
+			intro: Intro
+		}
 
 		EnableBossAIModificationsDuringBossRush: {
 			Label: Enable Boss AI Modifications During Boss Rush
@@ -38,6 +42,11 @@ Configs: {
 				When true, certain bosses during the boss rush will have their AI modified to be more difficult. 
 				 (The wall of flesh will have it's AI modified regardless to teleport the player to and from the underworld)
 				'''
+		}
+
+		ShortIntroCutscene: {
+			Label: Short Intro Cutscene
+			Tooltip: "Shorts the intro cutscene to 10 seconds long rather than a minute."
 		}
 	}
 

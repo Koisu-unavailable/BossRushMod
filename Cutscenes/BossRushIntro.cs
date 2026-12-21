@@ -30,7 +30,7 @@ public class BossRushIntro : Cutscene
         IsLooped = true
     };
 
-    public override int CutsceneLength => 60 * 60;
+    public override int CutsceneLength => !BossRushConfig.Instance.ShortIntroCutscene ? 60 * 60 : 60 * 10;
 
     private int nextGlitchStart;
     private int glitchEnd;
