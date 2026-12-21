@@ -1,3 +1,4 @@
+using BossRush.Cutscenes;
 using BossRush.Systems;
 using Luminance.Core.Cutscenes;
 using Microsoft.Xna.Framework;

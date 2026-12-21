@@ -18,11 +18,14 @@ using System.Collections.Generic;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
 using Terraria.Graphics.Effects;
+using System.ComponentModel;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace BossRush.Systems
 {
     public class BossRushSystem : ModSystem
     {
+        public static BossRushSystem Instance => ModContent.GetInstance<BossRushSystem>();
         public BossRushPhase Phase { get; private set; }
         private static readonly long[] preharmodeBosses =
         {
@@ -122,6 +125,7 @@ namespace BossRush.Systems
         private int flashbangTimer = 0;
         private bool flashbangActive = false;
         private SoundStyle reviveSFX;
+        public Cutscene Intro {get; private set;}
         // stored in BossRushSystem so they can be edited in game with dragon lens
         #region Boss Difficulty Modifiers
         public static float eocSpeedMultiplier = 1.5f;
@@ -214,8 +218,8 @@ namespace BossRush.Systems
         }
         public void DoIntro()
         {
-            var scene = new BossRushIntro();
-            CutsceneManager.QueueCutscene(scene);
+            Intro = new BossRushIntro();
+            CutsceneManager.QueueCutscene(Intro);
         }
 
         public static float BezierOpacity(float progress)
@@ -262,18 +266,15 @@ namespace BossRush.Systems
                 if (flashbangTimer == 0)
                 {
                     SoundEngine.PlaySound(reviveSFX);
-                    BossRush.logger.Fatal("SHOULD HEAR SOUND");
+                    BossRush.logger.Info("Revive sound effect played");
                 }
                 if (flashbangTimer > FLASHBANGDURATION)
                 {
-                    BossRush.logger.Fatal("SHADER DEACTIVE");
                     Filters.Scene["BossRush:Flashbang"].Deactivate();
                     flashbangTimer = 0;
                     flashbangActive = false;
                     return;
                 }
-                float progress = (float)flashbangTimer / FLASHBANGDURATION;
-                BossRush.logger.Fatal($"BEZIURE OPACITY: {1f - BezierOpacity(progress)}");
                 float opacity = 1f;
                 if (!Filters.Scene["BossRush:Flashbang"].IsActive())
                 {
@@ -290,8 +291,6 @@ namespace BossRush.Systems
                         .UseColor(Color.White)
                         .UseOpacity(Math.Clamp(opacity, 0f, 1f)).UseGlobalOpacity(1f);
                 }
-                BossRush.logger.Fatal($"PROGRESS: {progress}");
-                BossRush.logger.Fatal("SHADER ACTIVE");
                 flashbangTimer++;
             }
 
@@ -326,9 +325,9 @@ namespace BossRush.Systems
 
         public void StartFight()
         {
-            if (!IsBossRushMode || Phase == BossRushPhase.Prehardmode)
+            if (!IsBossRushMode || Fighting)
             {
-                BossRush.logger.Fatal("shouldnt happen");
+                BossRush.logger.Fatal("tried to start bossrush while already fighting, ignoring");
                 return;
             }
             BossRush.logger.Info("Starting Boss Rush fight mode");
@@ -420,7 +419,7 @@ namespace BossRush.Systems
         {
             if (Main.netMode == NetmodeID.MultiplayerClient)
             {
-                BossRush.logger.Debug("Not spawningboss near pal;yer because multiplayer");
+                BossRush.logger.Debug("Not spawningboss near player because multiplayer");
                 return 0;
             }
             if (Main.dedServ)
@@ -442,18 +441,18 @@ namespace BossRush.Systems
                 NetMessage.SendData(MessageID.SyncNPC);
             }
 
-            Main.NewText($"SummonBoss: NewNPC returned index={spawnedIndex} for bossID={bossType}");
+            BossRush.logger.Debug($"SummonBoss: NewNPC returned index={spawnedIndex} for bossID={bossType}");
 
             if (spawnedIndex < 0)
             {
-                Main.NewText($"SummonBoss: failed to create boss {bossType} near player {chosenPlayer.whoAmI}");
+                BossRush.logger.Debug($"SummonBoss: failed to create boss {bossType} near player {chosenPlayer.whoAmI}");
                 return -1;
             }
 
             NPC spawnedBoss = Main.npc[spawnedIndex];
             if (!spawnedBoss.active || spawnedBoss.type != bossType)
             {
-                Main.NewText($"SummonBoss: created NPC index={spawnedIndex}, but it was not active or had the wrong type for boss {bossType}");
+                BossRush.logger.Debug($"SummonBoss: created NPC index={spawnedIndex}, but it was not active or had the wrong type for boss {bossType}");
                 return -1;
             }
 
@@ -465,10 +464,6 @@ namespace BossRush.Systems
             {
                 ChatHelper.BroadcastChatMessage(NetworkText.FromKey("Announcement.HasAwoken", [spawnedBoss.GetTypeNetName()]), new Color(175, 75, 255));
 
-            }
-            if (Main.dedServ)
-            {
-                Console.WriteLine(spawnedIndex);
             }
             return spawnedIndex;
         }
@@ -486,21 +481,21 @@ namespace BossRush.Systems
                 default:
                     break;
             }
-            Main.NewText($"SummonBoss: requested bossID={bossID}");
+            BossRush.logger.Debug($"SummonBoss: requested bossID={bossID}");
             SoundEngine.PlaySound(SoundID.Roar);
 
             if (Players == null || Players.Length == 0)
             {
-                Main.NewText($"SummonBoss: no available players to spawn boss {bossID}");
+                BossRush.logger.Debug($"SummonBoss: no available players to spawn boss {bossID}");
                 return false;
             }
 
             Player chosenPlayer = Players[Random.Shared.Next(Players.Length)];
-            Main.NewText($"SummonBoss: chosenPlayer whoAmI={chosenPlayer.whoAmI} at position={chosenPlayer.position}");
+            BossRush.logger.Debug($"SummonBoss: chosenPlayer whoAmI={chosenPlayer.whoAmI} at position={chosenPlayer.position}");
 
             if (!chosenPlayer.active || chosenPlayer.dead)
             {
-                Main.NewText($"SummonBoss: invalid chosen player {chosenPlayer.whoAmI} for boss {bossID}; picking another player");
+                BossRush.logger.Debug($"SummonBoss: invalid chosen player {chosenPlayer.whoAmI} for boss {bossID}; picking another player");
                 chosenPlayer = Players.FirstOrDefault(player => player.active && !player.dead) ?? chosenPlayer;
             }
 
