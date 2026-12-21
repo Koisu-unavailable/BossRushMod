@@ -95,7 +95,7 @@ namespace BossRush.VanillaTweaks.Bosses
                 {
                     BossRushSystem.CurrentBoss.OnSpawn(npc, source);
                 }
-
+                BossRushSystem.bossRushNPCs.Add(npc.whoAmI);
             }
             npc.netUpdate = true;
         }
@@ -264,6 +264,7 @@ namespace BossRush.VanillaTweaks.Bosses
                 BossRushSystem.SummonNextBoss();
             }
             npc.netUpdate = true;
+            BossRushSystem.bossRushNPCs.Remove(npc.whoAmI);
         }
         // public override bool PreKill(NPC npc)
         // {

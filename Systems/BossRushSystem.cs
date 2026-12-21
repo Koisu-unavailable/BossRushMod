@@ -125,6 +125,9 @@ namespace BossRush.Systems
         private int flashbangTimer = 0;
         private bool flashbangActive = false;
         private SoundStyle reviveSFX;
+
+        // npcs boss rush owns
+        public List<int> bossRushNPCs = [];
         public Cutscene Intro {get; private set;}
         // stored in BossRushSystem so they can be edited in game with dragon lens
         #region Boss Difficulty Modifiers
@@ -132,7 +135,7 @@ namespace BossRush.Systems
         public static float eocMaxSpeed = 18f; // I calcuated this to be around the max speed
         public static float eocMaxDistance = 30f * 16f; // 30 tiles converted to screen coordinates
         public static float WOFSpeedMultiplier = 2f;
-        public static float WOFMaxSpeed = 10; // calculated heuritically
+        public static float WOFMaxSpeed = 10; // calculated heuristically
         #endregion
 
         public override void NetSend(BinaryWriter writer)
@@ -355,7 +358,10 @@ namespace BossRush.Systems
             {
                 return;
             }
-
+            foreach (int npc in bossRushNPCs)
+            {
+                Main.npc[npc].active = false;
+            }
             Reset();
             NetMessage.SendData(MessageID.WorldData);
         }

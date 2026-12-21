@@ -36,7 +36,7 @@ namespace NpcItemFinder.UI
             );
             if (mouseTextIndex != -1)
             {
-                if (!BossRushSystem.IsBossRushMode)
+                if (!BossRushSystem.Fighting)
                 {
                     return;
                 }
