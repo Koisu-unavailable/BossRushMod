@@ -70,6 +70,7 @@ public class BossRushPlayer : ModPlayer
         { 
             if (Main.netMode == NetmodeID.MultiplayerClient)
             {
+                // for some reason we have to do this
                 ModPacket packet = Mod.GetPacket();
                 packet.Write("photo");
             }
