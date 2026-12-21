@@ -1,7 +1,10 @@
+using System;
 using BossRush.Systems;
 using Luminance.Core.Cutscenes;
 using Microsoft.Xna.Framework;
+using ReLogic.Utilities;
 using Terraria;
+using Terraria.Audio;
 using Terraria.Graphics.Effects;
 using Terraria.ID;
 using Terraria.Localization;
@@ -17,19 +20,29 @@ public class BossRushIntro : Cutscene
     private const int MaximumGlitchIntervalSeconds = 30;
     private const int MinimumFlashDurationSeconds = 1;
     private const int MaximumFlashDurationSeconds = 5;
+    private const float FlashFadeSeconds = 0.35f;
+    private const float RingSoundVolume = 1f;
     private const float MinimumDisplacement = 1f;
     private const float MaximumDisplacement = 5f;
+
+    private static readonly SoundStyle RingSound = new("BossRush/Assets/Sound/ring")
+    {
+        IsLooped = true
+    };
 
     public override int CutsceneLength => 60 * 60;
 
     private int nextGlitchStart;
     private int glitchEnd;
+    private int ringSoundRampTimer;
+    private SlotId? ringSoundSlot;
 
     public override void OnBegin()
     {
         Main.NewText(Language.GetText("Mods.BossRush.Misc.Dizzy").ToString(), new Color(175, 75, 255));
 
         nextGlitchStart = 0;
+        ringSoundRampTimer = 0;
         glitchEnd = Main.rand.Next(
             TicksPerSecond * MinimumFlashDurationSeconds,
             TicksPerSecond * MaximumFlashDurationSeconds + 1);
@@ -39,6 +52,12 @@ public class BossRushIntro : Cutscene
     {
         if (Main.dedServ)
             return;
+
+        ringSoundRampTimer = Math.Min(ringSoundRampTimer + 1, CutsceneLength);
+        float soundProgress = (float)ringSoundRampTimer / CutsceneLength;
+        soundProgress *= soundProgress;
+        UpdateRingSound(soundProgress);
+
         if (!BossRushSystem.Instance.IsBossRushMode)
         {
             EndAbruptly = true;
@@ -71,10 +90,40 @@ public class BossRushIntro : Cutscene
 
         float progress = MathHelper.Clamp((float)Timer / CutsceneLength, 0f, 1f);
         float displacement = MathHelper.Lerp(MinimumDisplacement, MaximumDisplacement, progress);
+        int finalFlashStart = CutsceneLength - TicksPerSecond * MaximumFlashDurationSeconds;
+        bool finalFlash = Timer >= finalFlashStart;
+        int activeFlashStart = finalFlash ? finalFlashStart : nextGlitchStart;
+        int activeFlashEnd = finalFlash ? CutsceneLength : glitchEnd;
+        float fadeFrames = TicksPerSecond * FlashFadeSeconds;
+        float opacity = MathHelper.Clamp(Math.Min(
+            (Timer - activeFlashStart) / fadeFrames,
+            (activeFlashEnd - Timer) / fadeFrames), 0f, 1f);
+
         Filters.Scene["BossRush:Glitch"].GetShader()
-            .UseGlobalOpacity(1f)
+            .UseGlobalOpacity(opacity)
             .UseTargetPosition(new Vector2(displacement, GlitchBandHeight));
-        
+
+    }
+
+    private void UpdateRingSound(float cutsceneProgress)
+    {
+        if (ringSoundSlot.HasValue && SoundEngine.TryGetActiveSound(ringSoundSlot.Value, out ActiveSound activeSound))
+        {
+            activeSound.Volume = RingSoundVolume * cutsceneProgress;
+            return;
+        }
+
+        ringSoundSlot = SoundEngine.PlaySound(RingSound);
+        if (SoundEngine.TryGetActiveSound(ringSoundSlot.Value, out activeSound))
+            activeSound.Volume = RingSoundVolume * cutsceneProgress;
+    }
+
+    private void StopRingSound()
+    {
+        if (ringSoundSlot.HasValue && SoundEngine.TryGetActiveSound(ringSoundSlot.Value, out ActiveSound activeSound))
+            activeSound.Stop();
+
+        ringSoundSlot = null;
     }
 
     public override void OnEnd()
@@ -83,6 +132,7 @@ public class BossRushIntro : Cutscene
         if (!Main.dedServ)
         {
             Filters.Scene["BossRush:Glitch"].Deactivate();
+            StopRingSound();
         }
         if (Main.netMode != NetmodeID.SinglePlayer)
         {
