@@ -1,6 +1,4 @@
 using System;
-using System.Collections.Generic;
-using System.Reflection;
 using BossRush.Systems;
 using Luminance.Core.Cutscenes;
 using Microsoft.Xna.Framework;
@@ -23,14 +21,9 @@ public class BossRushIntro : Cutscene
     private const int MinimumFlashDurationSeconds = 1;
     private const int MaximumFlashDurationSeconds = 5;
     private const float FlashFadeSeconds = 0.35f;
-    private const float OtherSoundsFadeSeconds = 2f;
     private const float RingSoundVolume = 1f;
     private const float MinimumDisplacement = 1f;
     private const float MaximumDisplacement = 5f;
-
-    // SoundPlayer has no public enumeration API for active sounds.
-    private static readonly FieldInfo TrackedSoundsField = typeof(SoundPlayer)
-        .GetField("_trackedSounds", BindingFlags.Instance | BindingFlags.NonPublic);
 
     private static readonly SoundStyle RingSound = new("BossRush/Assets/Sound/ring")
     {
@@ -43,10 +36,9 @@ public class BossRushIntro : Cutscene
     private int glitchEnd;
     private int ringSoundRampTimer;
     private SlotId? ringSoundSlot;
-    private readonly Dictionary<ActiveSound, float> originalSoundVolumes = new();
     private float originalMusicVolume;
-    private float lastRemainingVolume = 1f;
-    private bool audioVolumesCaptured;
+    private float musicFadeProgress;
+    private bool musicVolumeCaptured;
 
     public override void OnBegin()
     {
@@ -55,9 +47,8 @@ public class BossRushIntro : Cutscene
         if (!Main.dedServ)
         {
             originalMusicVolume = Main.musicVolume;
-            lastRemainingVolume = 1f;
-            originalSoundVolumes.Clear();
-            audioVolumesCaptured = true;
+            musicFadeProgress = 0f;
+            musicVolumeCaptured = true;
         }
 
         nextGlitchStart = 0;
@@ -76,9 +67,6 @@ public class BossRushIntro : Cutscene
         float soundProgress = (float)ringSoundRampTimer / CutsceneLength;
         soundProgress *= soundProgress;
         UpdateRingSound(soundProgress);
-        float otherSoundFadeProgress = MathHelper.Clamp(
-            ringSoundRampTimer / (TicksPerSecond * OtherSoundsFadeSeconds), 0f, 1f);
-        FadeOtherSounds(otherSoundFadeProgress);
 
         if (!BossRushSystem.Instance.IsBossRushMode)
         {
@@ -121,6 +109,9 @@ public class BossRushIntro : Cutscene
             (Timer - activeFlashStart) / fadeFrames,
             (activeFlashEnd - Timer) / fadeFrames), 0f, 1f);
 
+        musicFadeProgress = Math.Max(musicFadeProgress, opacity);
+        Main.musicVolume = originalMusicVolume * (1f - musicFadeProgress);
+
         Filters.Scene["BossRush:Glitch"].GetShader()
             .UseGlobalOpacity(opacity)
             .UseTargetPosition(new Vector2(displacement, GlitchBandHeight));
@@ -148,56 +139,13 @@ public class BossRushIntro : Cutscene
         ringSoundSlot = null;
     }
 
-    private void FadeOtherSounds(float cutsceneProgress)
+    private void RestoreMusicVolume()
     {
-        float remainingVolume = 1f - cutsceneProgress;
-        if (lastRemainingVolume > 0f)
-            originalMusicVolume = Main.musicVolume / lastRemainingVolume;
-        Main.musicVolume = originalMusicVolume * remainingVolume;
-
-        if (TrackedSoundsField?.GetValue(SoundEngine.SoundPlayer) is not IEnumerable<ActiveSound> activeSounds)
-        {
-            lastRemainingVolume = remainingVolume;
+        if (!musicVolumeCaptured)
             return;
-        }
-
-        ActiveSound introSound = null;
-        if (ringSoundSlot.HasValue)
-            SoundEngine.TryGetActiveSound(ringSoundSlot.Value, out introSound);
-
-        foreach (ActiveSound activeSound in activeSounds)
-        {
-            if (!activeSound.IsPlaying || ReferenceEquals(activeSound, introSound))
-                continue;
-
-            if (!originalSoundVolumes.TryGetValue(activeSound, out float originalVolume))
-            {
-                originalVolume = activeSound.Volume;
-            }
-            else if (lastRemainingVolume > 0f)
-            {
-                originalVolume = activeSound.Volume / lastRemainingVolume;
-            }
-
-            originalSoundVolumes[activeSound] = originalVolume;
-            activeSound.Volume = originalVolume * remainingVolume;
-        }
-
-        lastRemainingVolume = remainingVolume;
-    }
-
-    private void RestoreAudioVolumes()
-    {
-        if (!audioVolumesCaptured)
-            return;
-
-        foreach (KeyValuePair<ActiveSound, float> soundVolume in originalSoundVolumes)
-            soundVolume.Key.Volume = soundVolume.Value;
 
         Main.musicVolume = originalMusicVolume;
-        originalSoundVolumes.Clear();
-        lastRemainingVolume = 1f;
-        audioVolumesCaptured = false;
+        musicVolumeCaptured = false;
     }
 
     public override void OnEnd()
@@ -207,7 +155,7 @@ public class BossRushIntro : Cutscene
         {
             Filters.Scene["BossRush:Glitch"].Deactivate();
             StopRingSound();
-            RestoreAudioVolumes();
+            RestoreMusicVolume();
         }
         if (Main.netMode != NetmodeID.SinglePlayer)
         {
