@@ -128,7 +128,9 @@ namespace BossRush.Systems
 
         // npcs boss rush owns
         public List<int> bossRushNPCs = [];
-        public Cutscene Intro {get; private set;}
+        public Cutscene Intro { get; private set; }
+
+        private WorldState? prevWorldState = null;
         // stored in BossRushSystem so they can be edited in game with dragon lens
         #region Boss Difficulty Modifiers
         public static float eocSpeedMultiplier = 1.5f;
@@ -162,7 +164,9 @@ namespace BossRush.Systems
         }
         public void Reset()
         {
-            Main.getGoodWorld = false; // check if was FTW before
+            if (prevWorldState != null)
+                RestoreWorldState(prevWorldState);
+            prevWorldState = null;
             Players = [];
             IsBossRushMode = false;
             currentBossIndex = 0;
@@ -171,6 +175,7 @@ namespace BossRush.Systems
             deactivateTimer = 0;
             flashbangTimer = 0;
             flashbangActive = false;
+
         }
 
         public override void Load()
@@ -184,7 +189,7 @@ namespace BossRush.Systems
             {
                 flashbangActive = true;
             }
-            
+
         }
         public void StartBossRush(Player summoner)
         {
@@ -330,12 +335,14 @@ namespace BossRush.Systems
         {
             if (!IsBossRushMode || Fighting)
             {
-                BossRush.logger.Fatal("tried to start bossrush while already fighting, ignoring");
+                BossRush.logger.Info("tried to start bossrush while already fighting, ignoring");
                 return;
             }
             BossRush.logger.Info("Starting Boss Rush fight mode");
             Phase = BossRushPhase.Prehardmode;
 
+            prevWorldState = SaveWorldState();
+            Main.GameMode = GameModeID.Master;
             Main.getGoodWorld = true;
             if (Main.dedServ)
             {
@@ -508,8 +515,23 @@ namespace BossRush.Systems
 
             return SpawnBossNearPlayer(chosenPlayer, (int)bossID) >= 0;
         }
-    }
+        private WorldState SaveWorldState()
+        {
+            return new WorldState(Main.getGoodWorld, Main.time, Main.dayTime, Main.GameMode);
+        }
+        private void RestoreWorldState(WorldState state)
+        {
+            Main.getGoodWorld = state.goodWorld;
+            Main.time = state.time;
+            Main.dayTime = state.daytime;
+            Main.GameMode = state.gameMode;
+        }
 
+
+
+
+
+    }
     public enum BossRushPhase
     {
         None,
@@ -518,5 +540,8 @@ namespace BossRush.Systems
         Hardmode,
         PostPlantera,
 
+
     }
+    record WorldState(bool goodWorld, double time, bool daytime, int gameMode);
 }
+
