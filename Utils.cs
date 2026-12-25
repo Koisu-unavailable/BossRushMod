@@ -79,7 +79,8 @@ namespace BossRush
                 s.Append(i);
                 s.Append(' ');
             }
-            return s.ToString();
+            
+            return s.ToString().Remove(s.Length - 1); // remove trailing space
         }
         public static List<int> DecodeStrAsIntArr(string arr)
         {

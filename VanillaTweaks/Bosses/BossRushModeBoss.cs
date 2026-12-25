@@ -72,18 +72,19 @@ namespace BossRush.VanillaTweaks.Bosses
                         return;
                     }
                     BossRushSystem.CurrentBoss.PostAI(npc, this);
+                    npc.netUpdate = true;
                 }
 
             }
-            npc.netUpdate = true;
+            
         }
         public override void OnSpawn(NPC npc, IEntitySource source)
         {
             if (BossRushSystem.IsBossRushMode)
             {
-
+                
                 if (npc.type != BossRushSystem.CurrentBoss.Type
-                && !BossRushSystem.CurrentBoss.extraEnemiesToBuff.Contains(npc.type))
+                && BossRushSystem.CurrentBoss.extraEnemiesToBuff != null && !BossRushSystem.CurrentBoss.extraEnemiesToBuff.Contains(npc.type))
                 {
                     npc.active = false;
                     npc.netUpdate = true;
