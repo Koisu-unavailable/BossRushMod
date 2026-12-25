@@ -46,7 +46,7 @@ Configs: {
 
 		ShortIntroCutscene: {
 			Label: Short Intro Cutscene
-			Tooltip: "Shorts the intro cutscene to 10 seconds long rather than a minute."
+			Tooltip: Shorts the intro cutscene to 10 seconds long rather than a minute.
 		}
 	}
 

@@ -1,3 +1,5 @@
+using System.IO;
+using System.Linq;
 using BossRush.Cutscenes;
 using BossRush.Systems;
 using Luminance.Core.Cutscenes;
@@ -27,17 +29,27 @@ public class BossRushPlayer : ModPlayer
         {   
             return;
         }
-        foreach (Player p in bossRushSystem.Players)
+
+        if (!bossRushSystem.Players.Contains(Player))
         {
-                p.KillMe(PlayerDeathReason.ByCustomReason(Language
-                                .GetText("Mods.BossRush.Misc.Seizure")
-                                .WithFormatArgs(p.name)
-                                .ToNetworkText()), double.MaxValue, 1);
-                    
+            return;
         }
+
         diedDuringBossRush = true;
         Player.respawnTimer = 1;
-        bossRushSystem.EndBossRush(false);
+
+        if (Main.netMode == NetmodeID.MultiplayerClient)
+        {
+            return;
+        }
+
+        bool anotherActiveParticipantAlive = bossRushSystem.Players.Any(p =>
+            p.active && p != Player && !p.dead);
+
+        if (!anotherActiveParticipantAlive)
+        {
+            bossRushSystem.EndBossRush(false);
+        }
         
     }
 
@@ -45,14 +57,16 @@ public class BossRushPlayer : ModPlayer
 
     public override void OnRespawn()
     {
+
         BossRushSystem bossRushSystem = ModContent.GetInstance<BossRushSystem>();
         
-        bool shouldPlayReviveSound = diedDuringBossRush && !bossRushSystem.IsBossRushMode;
+        bool shouldPlayReviveSound = diedDuringBossRush;
         if (shouldPlayReviveSound && !Main.dedServ && Main.myPlayer == Player.whoAmI)
         {
             bossRushSystem.BeginFlashbang();
         }
         diedDuringBossRush = false;
+        
 
     }
 
@@ -76,6 +90,7 @@ public class BossRushPlayer : ModPlayer
             }
             Main.NewText("PHOTOSENSITIVTY WARNING: Some effects used in this mod may upset some players. They can be disabled in the mods config.", Color.Red);
         }
+        
         
     }
 }

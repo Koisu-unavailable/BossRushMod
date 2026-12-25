@@ -3,25 +3,26 @@ using BossRush.Systems;
 using Terraria;
 using Terraria.ModLoader;
 
-public class BossRushMusic : ModSceneEffect
+namespace BossRush.SceneEffects;
+public class BossRushSceneEffect : ModSceneEffect
 {
     private static BossRushSystem BossRushSystem => ModContent.GetInstance<BossRushSystem>();
-    // public override ModSurfaceBackgroundStyle SurfaceBackgroundStyle => ModContent.GetInstance<BossRushBackGroundStyle>();
     public override SceneEffectPriority Priority => SceneEffectPriority.BossHigh;
 
     public override void Load()
     {
         base.Load();
-        MusicLoader.AddMusic(ModContent.GetInstance<BossRush.BossRush>(), "Assets/Sound/BAKA");
-        MusicLoader.AddMusic(ModContent.GetInstance<BossRush.BossRush>(), "Assets/Sound/freedomDive");
-        MusicLoader.AddMusic(ModContent.GetInstance<BossRush.BossRush>(), "Assets/Sound/blueZenith");
-        MusicLoader.AddMusic(ModContent.GetInstance<BossRush.BossRush>(), "Assets/Sound/ascensionToHeaven");
+        MusicLoader.AddMusic(ModContent.GetInstance<BossRush>(), "Assets/Sound/BAKA");
+        MusicLoader.AddMusic(ModContent.GetInstance<BossRush>(), "Assets/Sound/freedomDive");
+        MusicLoader.AddMusic(ModContent.GetInstance<BossRush>(), "Assets/Sound/blueZenith");
+        MusicLoader.AddMusic(ModContent.GetInstance<BossRush>(), "Assets/Sound/ascensionToHeaven");
     }
     public override int Music => MusicLoader.GetMusicSlot(Mod, GetMusic());
+    public override ModSurfaceBackgroundStyle SurfaceBackgroundStyle => ModContent.GetInstance<BossRushBackGroundStyle>();
 
     public override bool IsSceneEffectActive(Player player)
     {
-        return BossRushSystem.IsBossRushMode;
+        return BossRushSystem.Fighting;
     }
     static private string GetMusic()
     {
