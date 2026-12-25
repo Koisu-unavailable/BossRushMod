@@ -33,8 +33,6 @@ public sealed class BossRushBackGroundStyle : ModSurfaceBackgroundStyle
     public override void Unload()
     {
         RenderTargetManager.RenderTargetUpdateLoopEvent -= UpdateBlackBackground;
-
-        targetBatch?.Dispose();
         targetBatch = null;
         blackBackground = null;
         colourEffect = null;
